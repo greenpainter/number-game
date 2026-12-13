@@ -117,8 +117,19 @@ p {
   --frame: #dfead1;
 }
 
+.farm-choice {
+  --action: #87531e;
+  --frame: #f9e5b8;
+}
+
+@media (min-width: 631px) {
+  .game-choice .choice-info { flex-direction: column; align-items: flex-start; padding: clamp(16px, 1.6vw, 24px); }
+}
+
 @media (min-width: 960px) {
-  .game-choices { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .launcher { width: min(100%, 1480px); }
+  .game-choices { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(14px, 1.8vw, 28px); }
+  .game-choice .choice-info h2 { font-size: clamp(1.2rem, 2.1vw, 2rem); }
 }
 
 .choice-picture {

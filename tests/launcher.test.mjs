@@ -21,7 +21,7 @@ test('the installed app opens the launcher under the project path', () => {
   assert.ok(launcher.includes(`name="apple-mobile-web-app-title" content="${manifest.short_name}"`));
 });
 
-test('the three game cards open their own pages and each game links back to the launcher', () => {
+test('the game cards open their own pages and each game links back to the launcher', () => {
   const launcher = readPage(deployedRoot);
   const choices = [...launcher.matchAll(/<a class="game-choice [^"]+" href="([^"]+)"/g)]
     .map(([, href]) => new URL(href, deployedRoot).href);
@@ -29,6 +29,7 @@ test('the three game cards open their own pages and each game links back to the 
     { path: 'town.html', entry: './game.js', backClass: 'town-menu-link' },
     { path: 'words.html', entry: './word-game.js', backClass: 'back-link' },
     { path: 'doll-park/', entry: './main.js', backClass: 'park-home' },
+    { path: 'acorn-farm/', entry: './main.js', backClass: 'farm-home' },
   ];
 
   assert.equal(choices.length, games.length);
