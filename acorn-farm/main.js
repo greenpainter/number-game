@@ -1,6 +1,8 @@
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {Wardrobe} from './Wardrobe.js';
+import {FarmAudio} from './audio.js';
+import {guide, result, menu} from './voice.js';
 import {scene,cam,hemi,sun,V,pi,sin,cos,rand,brown,cream,mat,part,box,orb,cyl,cone,group,puff,waterX,surfaceAt} from './world.js';
 
 (async()=>{
@@ -44,6 +46,7 @@ function checked(s){
  for(const a of s.plots){if(a.id>=0)a.age=Math.min(a.age,crops[a.id][2]);if(!Number.isFinite(a.progress)||a.progress<0||a.progress>=9)a.progress=0}
  for(const a of s.animals)if(!Number.isFinite(a.wait)||a.wait<0||a.wait>27)a.wait=0;
  if(s.eye===undefined)s.eye=2;
+ if(typeof s.sound!=='boolean')s.sound=true;
  if(!num(s.eye)||s.eye>=Wardrobe.tones.length)throw Error('eye');
  return s
 }
@@ -59,11 +62,11 @@ try{const json=localStorage.getItem(playKey);if(json)smallState=checked(JSON.par
 smallState.animals.forEach(a=>a.own=true);
 if(little)S=smallState;
 document.body.classList.toggle('little',little);
-let context;
-function sound(hz=510,duration=.13){
- if(!S.sound)return;
- try{context??=new AudioContext();if(context.state==='suspended')context.resume();
- const t=context.currentTime,g=context.createGain(),o=context.createOscillator();o.frequency.value=hz;o.type='sine';g.gain.value=.055;g.gain.exponentialRampToValueAtTime(.0001,t+duration);o.connect(g);g.connect(context.destination);o.start();o.stop(t+duration)}catch{}
+const audio=new FarmAudio(S.sound);
+const sound=(hz,duration)=>audio.tone(hz,duration);
+const soundLabel=()=>'음성·효과음 '+(S.sound?'끄기':'켜기');
+function toggleSound(){
+ S.sound=!S.sound;audio.reset(S.sound);audio.unlock();save();sound(620)
 }
 let timer;
 function toast(t){if(little)return;clearTimeout(timer);$('#bubble').textContent=t;$('#bubble').style.opacity=1;timer=setTimeout(()=>$('#bubble').style.opacity=0,2400)}
@@ -361,12 +364,12 @@ function bake(i){
  const r=kitchen[i];if(!r||S.cook||r.need.some(n=>!S.bag[n]))return;
  r.need.forEach(n=>S.bag[n]--);
  S.cook={id:i,left:r.sec,price:r.price+(i===offer()?12:0)};
- close();commitState();sound(548);toast(r.title+' 만들기 시작 · '+r.sec+'초')
+ close();commitState();audio.say(guide.cook[i]);sound(548);toast(r.title+' 만들기 시작 · '+r.sec+'초')
 }
 function deliver(){
  if(!S.cook||S.cook.left>0)return;
  const money=S.cook.price;S.cash+=money;S.sold+=money;S.cook=null;S.served++;
- close();commitState();toast('달래가 좋아해요! +'+money+' G'+(badges[S.served-1]?' · '+badges[S.served-1]+' 받음':''));burst(stall,0xffdc74);
+ close();commitState();audio.say(result.delivered);toast('달래가 좋아해요! +'+money+' G'+(badges[S.served-1]?' · '+badges[S.served-1]+' 받음':''));burst(stall,0xffdc74);
  [610,770,915,1210].forEach((f,i)=>setTimeout(()=>sound(f,.22),i*107));rabbitJump=clock;
 }
 function seconds(a){return Math.max(0,Math.ceil((crops[a.id][2]-a.age)*9-(a.progress||0)))}
@@ -387,7 +390,7 @@ function live(dt){
  }
  if(S.cook?.left>0){
     S.cook.left=Math.max(0,S.cook.left-dt);
-    if(!S.cook.left){if(little){serveLittle();return}toast(kitchen[S.cook.id].title+' 완성! 달래가 기다려요');sound(940);changed=true}
+    if(!S.cook.left){if(little){serveLittle();return}audio.say(result.ready[S.cook.id]);toast(kitchen[S.cook.id].title+' 완성! 달래가 기다려요');sound(940);changed=true}
  }
  if(changed){commitState();sound(706)}
  if(clock>saveAt){save();saveAt=clock+2}
@@ -479,6 +482,7 @@ function releaseTouch(e){
  cancel();go(t,pos)
 }
 function bindTouch(){
+ for(const event of ['pointerdown','pointerup','click'])window.addEventListener(event,()=>audio.unlock(),true);
  canvas.addEventListener('pointerdown',addTouch);
  canvas.addEventListener('pointermove',dragTouch);
  canvas.addEventListener('pointerup',releaseTouch);
@@ -488,8 +492,8 @@ function bindTouch(){
  $('#minus').onclick=()=>zoom=clamp(zoom-.19,minZoom(),1.92);
  $('#plus').onclick=()=>zoom=clamp(zoom+.19,minZoom(),1.92);
  $('#fit').onclick=()=>zoom=Math.min(1,innerWidth/innerHeight*15.6/16.68);
- document.addEventListener('visibilitychange',()=>{if(document.hidden){save();touches.clear();stroke=null}});
- window.addEventListener('pagehide',save);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){audio.reset();save();touches.clear();stroke=null}});
+ window.addEventListener('pagehide',()=>{audio.reset();save()});
 }
 function mood(t){
  if(t?.type==='plot'){
@@ -616,18 +620,17 @@ function guidePoint(t){
  v.project(cam);return {x:(v.x+1)*innerWidth/2,y:(1-v.y)*innerHeight/2}
 }
 function pictureFor(t){
- if(S.cook)return [dishes[S.cook.id],'보글보글, 냠냠!'];
- if(t===stall)return ['bunny',kitchen[offer()].need.every(i=>S.bag[i])?'달래한테 주자!':'달래야, 안녕!'];
- if(t===well)return ['water','모두 물을 주자!'];
+ if(S.cook)return [dishes[S.cook.id],guide.cooking];
+ if(t===stall)return ['bunny',kitchen[offer()].need.every(i=>S.bag[i])?guide.cook[offer()]:guide.hello];
+ if(t===well)return ['water',guide.well];
  if(t.type==='plot'){
-   const a=S.plots[t.i],c=crops[a.id<0?seedFor(t):a.id];
-   return {plant:['bud',c[0]+' 심자!'],check:['sun','쑥쑥, 자라라!'],water:['water','물을 주자!'],harvest:[c[1],['당근을 뽑자!','토마토 따자!','호박을 따자!'][a.id]]}[mood(t)]
+   const a=S.plots[t.i],id=a.id<0?seedFor(t):a.id;
+   return {plant:['bud',guide.plant[id]],check:['sun',guide.check],water:['water',guide.water],harvest:[crops[id][1],guide.harvest[id]]}[mood(t)]
  }
  if(t.type==='pet'){
-   const [pet,name,id]=livestock[t.i];
-   return {take:[id,name+' 받자!'],feed:['food',pet+' 밥 주자!'],pat:['heart','쓰담쓰담!']}[mood(t)]
+   return {take:[livestock[t.i][2],guide.take[t.i]],feed:['food',guide.feed[t.i]],pat:['heart',guide.pat]}[mood(t)]
  }
- return ['heart','안녕!']
+ return t===house?['sun',guide.house]:['heart',guide.barn]
 }
 function guideFrame(){
  const party=partyEnd>clock,busy=!!(pending||goal||S.cook||party);
@@ -638,7 +641,8 @@ function guideFrame(){
    trayKey=status;
    tray.innerHTML='<i>'+icon('bunny')+'</i>'+req.map(i=>'<i data-item="'+i+'" class="'+(party||S.cook||S.bag[i]?'got':'')+'">'+icon(items[i][1])+'</i>').join('');
  }
- const [pic,label]=party?[dishes[partyId],'맛있다!']:pictureFor(t);
+ const [pic,label]=party?[dishes[partyId],guide.served]:pictureFor(t);
+ if(!busy&&!panel&&!gateStart)audio.suggest(label);
  if(pic+label!==lastHint){
    lastHint=pic+label;cue.innerHTML='<i>'+icon(pic)+'</i>'+label;
    cue.animate([{scale:'.93'},{scale:'1.05'},{scale:'1'}],{duration:320});
@@ -674,12 +678,13 @@ function littleWork(t){
  }else if(t===stall){
    rabbitJump=clock;
    const id=offer(),r=kitchen[id];
-   if(!S.cook&&r.need.every(i=>S.bag[i]>0)){r.need.forEach(i=>S.bag[i]--);S.cook={id,left:2.6,price:0};pic=dishes[id]}
+   if(!S.cook&&r.need.every(i=>S.bag[i]>0)){r.need.forEach(i=>S.bag[i]--);S.cook={id,left:2.6,price:0};pic=dishes[id];audio.say(guide.cooking)}
  }else if(t===barn){herd.forEach(t=>t.jump=clock)}
  else if(t===house){pic='sun';$('#morning').animate([{opacity:.3},{opacity:0}],{duration:630})}
  burst(t,color);floatPic(t,pic,toTray);sound(toTray?854:588,.25);commitState()
 }
 function serveLittle(){
+ audio.say(guide.served);
  partyId=S.cook.id;S.cook=null;S.served++;partyEnd=clock+1.85;rabbitJump=clock;
  burst(stall,0xffff83);burst({x:1.51,y:.36,z:-1.86},0xff8880);floatPic(stall,dishes[partyId],false,true);
  [523,659,784,1047].forEach((f,i)=>setTimeout(()=>{if(little)sound(f,.29)},i*116));commitState()
@@ -689,7 +694,7 @@ function playTap(t,point){
  lastTap=clock;
  if(pending||goal||S.cook||clock<partyEnd){if(S.cook||clock<partyEnd)rabbitJump=clock;return}
  if(queue.length)cancel();
- if(t){sound(428,.12);schedule([t])}else if(point){go(null,point);burst({x:clamp(point.x,-7.65,7.8),z:clamp(point.z,-1.52,5.04),y:.04},0xffdb6d);sound(470)}
+ if(t){audio.say(pictureFor(t)[1]);sound(428,.12);schedule([t])}else if(point){go(null,point);burst({x:clamp(point.x,-7.65,7.8),z:clamp(point.z,-1.52,5.04),y:.04},0xffdb6d);sound(470)}
 }
 function playDown(e){
  if(panel||e.button>0||babyTouch||!e.isPrimary)return;
@@ -717,6 +722,7 @@ function switchFarm(kid){
  save();if(little)smallState=S;else regularState=S;
  cancel();touches.clear();stroke=null;babyTouch=null;pathMarks.forEach(v=>v.visible=false);
  little=kid;S=kid?smallState:regularState;partyEnd=-1;lastHint=trayKey='';lastTap=-1;
+ audio.reset(S.sound);audio.unlock();
  document.body.classList.toggle('little',little);$('#grownups').hidden=true;$('#bubble').style.opacity=0;
  $$('.loots,.pickup').forEach(x=>x.remove());close();zoom=1;p.set(0,.05,1.9);hero.rotation.y=autoHeading=0;update();fit()
 }
@@ -732,14 +738,14 @@ function bindPlay(){
   gateTimer=setTimeout(()=>{
     stopHold();if(!little||document.hidden)return;
     panel='parents';babyTouch=null;$('#grownups').hidden=false;
-    $('#kidSound').textContent=S.sound?'효과음 끄기':'효과음 켜기';sound(550)
+    $('#kidSound').textContent=soundLabel();audio.reset()
   },2000)
  };
  gate.onpointermove=e=>{if(gateStart&&Math.hypot(gateStart.x-e.clientX,gateStart.y-e.clientY)>22)stopHold()};
  gate.onlostpointercapture=gate.onpointercancel=gate.onpointerup=stopHold;
  window.addEventListener('blur',()=>{stopHold();babyTouch=null});
  document.addEventListener('visibilitychange',()=>{if(document.hidden){stopHold();babyTouch=null}});
- $('#kidSound').onclick=e=>{S.sound=!S.sound;save();sound(620);e.currentTarget.textContent=S.sound?'효과음 끄기':'효과음 켜기'};
+ $('#kidSound').onclick=e=>{toggleSound();e.currentTarget.textContent=soundLabel()};
  $('#normalFarm').onclick=()=>switchFarm(false);
  $('#resumeKid').onclick=()=>{$('#grownups').hidden=true;panel=''};
 }
@@ -775,7 +781,7 @@ function update(){
 }
 function commitState(){update();save()}
 function makeButtons(){
- $('#actions').innerHTML=[['shop','가게'],['food','축사'],['coat','옷장'],['book','일지'],['moon','취침']].map(([id,t])=>'<button class="round" data-open="'+id+'">'+icon(id)+t+'</button>').join('');
+ $('#actions').insertAdjacentHTML('beforeend',[['shop','가게'],['food','축사'],['coat','옷장'],['book','일지'],['moon','취침']].map(([id,t])=>'<button class="round" data-open="'+id+'">'+icon(id)+t+'</button>').join(''));
  $('#bar').innerHTML=crops.map(([title,name],i)=>'<button data-seed="'+i+'" title="'+title+' 씨앗">'+icon(name)+title+'<b></b></button>').join('')+'<button data-open="bag">'+icon('bag')+'가방<b id="bagCount"></b></button>';
  $$('[data-open]').forEach(e=>e.onclick=()=>open(e.dataset.open));
  $$('#bar [data-seed]').forEach((e,i)=>e.onclick=()=>{S.seed=i;commitState();sound(530+90*i);toast(crops[i][0]+' 씨앗 선택 · 물을 주면 '+(crops[i][2]*9)+'초')});
@@ -788,6 +794,7 @@ const line=(ico,label,tip,cta='',id='',disabled=false)=>'<div class="line">'+ico
 const big=(title,id)=>'<button class="big" data-do="'+id+'">'+title+'</button>';
 function open(kind){
  if(little)return;
+ if(panel!==kind)audio.say(menu[kind]);
  cancel();panel=kind;modal.hidden=false;modal.classList.toggle('dress',kind==='coat');const gold='　'+S.cash+' G';
  const earned=amount();
  let body='';
@@ -817,7 +824,7 @@ function open(kind){
  }else if(kind==='book'){
     let [name,c,n,g]=quest();
     body='<h2>농장 일지</h2><a class="farm-home" href="../">놀이 선택으로 돌아가기</a>'+big('아이 놀이로 돌아가기','little')+big('달래의 주방 · 요리와 주문','kitchen')+line('bud',name+'　'+Math.min(c,n)+' / '+n,'완료 보상 '+g+' G',c>=n?'받기':'','claim')+
-    '<p>누적 수확 '+S.harvest+'개　·　동물 생산물 '+S.produce+'개<br>누적 판매 '+S.sold+' G　·　의뢰 '+S.quests+'건 완료</p><h3>하루 보내기</h3><p>빈 밭을 손가락으로 쓸어 씨앗을 여러 개 심어 보세요. 다시 쓸면 물을 줍니다. 우물은 모든 밭에 물을 줘요. 작물은 물을 주면 9초마다 자라고, 자고 일어나도 익어요. 반짝이는 밭을 연속으로 수확하면 추가 동전을 받아요.</p><p>동물에게 먹이를 주고 쓰다듬어 보세요. 달걀은 16초, 양털은 22초, 우유는 27초가 걸려요. 왼쪽 위 주문에서 요리하면 더 높은 값을 받아요. 농장과 주방에서는 조리 시간이 흐릅니다.</p><p>가고 싶은 곳을 터치하고 두 손가락을 벌려 확대하세요. 한 번에 여러 칸을 예약할 수 있어요. 멈추기를 누르면 남은 동작을 취소합니다.</p><h3>저장과 설정</h3><p>'+(storageOK?'이 브라우저에 자동 저장 중입니다.':'자동 저장을 사용할 수 없어 파일로 저장해야 합니다.')+'</p>'+big('저장 파일 받기','export')+big('저장 파일 불러오기','load')+big('효과음 '+(S.sound?'끄기':'켜기'),'sound')+big('새 농장 시작','reset')
+    '<p>누적 수확 '+S.harvest+'개　·　동물 생산물 '+S.produce+'개<br>누적 판매 '+S.sold+' G　·　의뢰 '+S.quests+'건 완료</p><h3>하루 보내기</h3><p>빈 밭을 손가락으로 쓸어 씨앗을 여러 개 심어 보세요. 다시 쓸면 물을 줍니다. 우물은 모든 밭에 물을 줘요. 작물은 물을 주면 9초마다 자라고, 자고 일어나도 익어요. 반짝이는 밭을 연속으로 수확하면 추가 동전을 받아요.</p><p>동물에게 먹이를 주고 쓰다듬어 보세요. 달걀은 16초, 양털은 22초, 우유는 27초가 걸려요. 왼쪽 위 주문에서 요리하면 더 높은 값을 받아요. 농장과 주방에서는 조리 시간이 흐릅니다.</p><p>가고 싶은 곳을 터치하고 두 손가락을 벌려 확대하세요. 한 번에 여러 칸을 예약할 수 있어요. 멈추기를 누르면 남은 동작을 취소합니다.</p><h3>저장과 설정</h3><p>한국어 안내는 AI로 만든 음성이에요.</p><p>'+(storageOK?'이 브라우저에 자동 저장 중입니다.':'자동 저장을 사용할 수 없어 파일로 저장해야 합니다.')+'</p>'+big('저장 파일 받기','export')+big('저장 파일 불러오기','load')+big(soundLabel(),'sound')+big('새 농장 시작','reset')
  }else if(kind==='reset'){body='<h2>새 농장 시작</h2><p>지금 농장의 자동 저장 기록을 지웁니다. 먼저 일지에서 저장 파일을 받아 둘 수 있어요.</p>'+big('처음부터 시작','confirm')+big('돌아가기','book')}
  $card.innerHTML=body;$('#card').scrollTop=0;
  if(kind==='kitchen')baking();if(kind==='coat'){zoomFace(false);Wardrobe.menu($('#outfit'),S.look,(look,eye)=>{S.eye=eye;commitState();sound(730)},S.eye)}
@@ -827,6 +834,7 @@ function advance(){
  for(const p of S.plots){if(p.id>=0&&p.wet)p.age=crops[p.id][2];p.wet=false;p.progress=0}
  for(const a of S.animals){if(a.fed)a.ready=true;a.fed=false;a.wait=0}
  if(S.cook)S.cook.left=0;S.day++;if(rain())S.plots.forEach(p=>p.wet=true);
+ audio.say(rain()?result.rain:result.morning);
  $('#morning').animate([{opacity:.68},{opacity:0}],{duration:720,easing:'ease-out'});autoHeading=0;p.set(-3.55,.045,-1.08);hero.rotation.y=0;close();commitState();sound(690,.32);toast(S.day+'일 아침 · '+(rain()?'촉촉한 비가 내려요':'좋은 아침이에요!'))
 }
 function perform(code){
@@ -836,23 +844,23 @@ function perform(code){
  if(code==='kitchen')return open('kitchen');
  if(code.startsWith('cook'))return bake(i);
  if(code.startsWith('visit')){close();schedule([herd[i]]);return}
- if(code.startsWith('buy')){const fee=crops[i][3]*3;if(S.cash<fee)return;S.cash-=fee;S.seeds[i]+=3;S.seed=i;toast(crops[i][0]+' 씨앗 3개를 샀어요')}
- else if(code==='sellAll'){S.cash+=amount();S.sold+=amount();S.bag.fill(0);sound(840);toast('판매 완료!')}
- else if(code.startsWith('sell')){if(!S.bag[i])return;S.bag[i]--;S.cash+=items[i][2];S.sold+=items[i][2]}
- else if(code==='adopt'&&S.cash>=105&&!S.animals[2].own){S.animals[2].own=true;S.cash-=105;toast('밀키가 농장에 왔어요!')}
- else if(code==='feed'&&S.cash>=10){S.cash-=10;S.feed+=5;toast('먹이 5개를 샀어요')}
- else if(code==='gift'&&!S.seeds.some(Boolean)&&S.cash<12&&!amount()){S.seeds[0]+=3;S.seed=0}
- else if(code==='claim'){let [txt,k,n,g]=quest();if(k>=n){S.cash+=g;S.quests++;sound(960);toast('보상 +'+g+' G')}}
+ if(code.startsWith('buy')){const fee=crops[i][3]*3;if(S.cash<fee)return;S.cash-=fee;S.seeds[i]+=3;S.seed=i;audio.say(result.supplies);toast(crops[i][0]+' 씨앗 3개를 샀어요')}
+ else if(code==='sellAll'){S.cash+=amount();S.sold+=amount();S.bag.fill(0);audio.say(result.sold);sound(840);toast('판매 완료!')}
+ else if(code.startsWith('sell')){if(!S.bag[i])return;S.bag[i]--;S.cash+=items[i][2];S.sold+=items[i][2];audio.say(result.sold)}
+ else if(code==='adopt'&&S.cash>=105&&!S.animals[2].own){S.animals[2].own=true;S.cash-=105;audio.say(result.adopted);toast(result.adopted)}
+ else if(code==='feed'&&S.cash>=10){S.cash-=10;S.feed+=5;audio.say(result.supplies);toast('먹이 5개를 샀어요')}
+ else if(code==='gift'&&!S.seeds.some(Boolean)&&S.cash<12&&!amount()){S.seeds[0]+=3;S.seed=0;audio.say(result.supplies)}
+ else if(code==='claim'){let [txt,k,n,g]=quest();if(k>=n){S.cash+=g;S.quests++;audio.say(result.reward);sound(960);toast('보상 +'+g+' G')}}
  else if(code==='sleep')return advance();
  else if(code==='return')return close();
- else if(code==='sound')S.sound=!S.sound;
- else if(code==='confirm'){S=initial();p.set(0,.05,1.9);commitState();close();return}
+ else if(code==='sound')toggleSound();
+ else if(code==='confirm'){S=initial();audio.reset(S.sound);p.set(0,.05,1.9);commitState();close();return}
  else if(code==='export'){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.href=url;a.download='Acorn-Day'+S.day+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);return}
  else if(code==='load'){$('#import').click();return}
  else if(['shop','bag','book','reset'].includes(code))return open(code);
  commitState();open(panel)
 }
-$('#import').onchange=async e=>{try{const f=e.target.files[0];if(!f)return;if(f.size>65536)throw Error('size');const next=checked(JSON.parse(await f.text()));S=next;commitState();close();toast('농장을 불러왔어요')}catch{toast('저장 파일을 읽지 못했어요')}e.target.value=''};
+$('#import').onchange=async e=>{try{const f=e.target.files[0];if(!f)return;if(f.size>65536)throw Error('size');const next=checked(JSON.parse(await f.text()));S=next;audio.reset(S.sound);commitState();close();toast('농장을 불러왔어요')}catch{toast('저장 파일을 읽지 못했어요')}e.target.value=''};
 function desc(t){
  if(!t)return '밭 또는 동물을 눌러 돌보세요';
  if(t.type==='plot'){let a=S.plots[t.i];if(a.id<0)return crops[S.seed][0]+' 심기';let c=crops[a.id];return c[0]+(a.age>=c[2]?' 수확':a.wet?' · 성장까지 '+seconds(a)+'초':' 물 주기')}
@@ -871,23 +879,23 @@ function work(t){
  if(t.type==='house')return open('moon');
  if(t.type==='shop')return open('kitchen');
  if(t.type==='barn')return open('food');
- if(t.type==='well'){for(const a of S.plots)a.wet=true;plots.forEach(q=>burst(q,0x74d9ff));toast('밭에 물을 가득 줬어요')}
+ if(t.type==='well'){audio.say(result.well);for(const a of S.plots)a.wet=true;plots.forEach(q=>burst(q,0x74d9ff));toast('밭에 물을 가득 줬어요')}
  if(t.type==='plot'){
    const a=S.plots[t.i],i=a.id;
    if(i===-1){
-     if(!S.seeds[chosenSeed]){toast('씨앗이 부족해요');return open('shop')}
-     S.seeds[chosenSeed]--;a.id=chosenSeed;a.age=0;a.progress=0;burst(t,0x92d94a);toast(crops[a.id][0]+' 심기 완료'+(a.wet?'':' · 한 번 더 누르면 물을 줘요'))
+     if(!S.seeds[chosenSeed]){audio.say(result.noSeeds);toast(result.noSeeds);return open('shop')}
+     audio.say(result.plant[chosenSeed]);S.seeds[chosenSeed]--;a.id=chosenSeed;a.age=0;a.progress=0;burst(t,0x92d94a);toast(crops[a.id][0]+' 심기 완료'+(a.wet?'':' · 한 번 더 누르면 물을 줘요'))
    }else if(a.age>=crops[i][2]){
-      S.bag[i]++;S.harvest++;pickup(t,i);a.id=-1;a.age=0;a.progress=0;a.wet=rain();burst(t,0xffcc48);toast(crops[i][0]+' 수확!　+1');sound(933)
-    }else if(!a.wet){a.wet=true;a.progress=0;burst(t,0x63c9ff);toast('물을 줬어요 · '+seconds(a)+'초 뒤 수확')}
-   else toast(desc(t)+' · 오늘 물 주기 완료')
+      audio.say(result.harvest[i]);S.bag[i]++;S.harvest++;pickup(t,i);a.id=-1;a.age=0;a.progress=0;a.wet=rain();burst(t,0xffcc48);toast(crops[i][0]+' 수확!　+1');sound(933)
+    }else if(!a.wet){audio.say(result.water);a.wet=true;a.progress=0;burst(t,0x63c9ff);toast('물을 줬어요 · '+seconds(a)+'초 뒤 수확')}
+   else{audio.say(result.check);toast(desc(t)+' · 오늘 물 주기 완료')}
  }
  if(t.type==='pet'){
    const a=S.animals[t.i],c=livestock[t.i];if(!a.own)return;
-   if(a.ready){a.ready=false;pickup(t,t.i+3);S.bag[t.i+3]++;S.produce++;toast(c[1]+' 획득!　+1');sound(825)}
-   else if(a.fed){a.wait=(a.wait||0)+3;toast('쓰담쓰담 · '+c[0]+'의 기다림이 3초 줄었어요')}
-   else if(!S.feed){toast('먹이가 부족해요');return open('shop')}
-   else{S.feed--;a.fed=true;a.wait=0;a.love++;toast(c[0]+' 먹이 주기 완료　♥ '+a.love)}
+   if(a.ready){audio.say(result.take[t.i]);a.ready=false;pickup(t,t.i+3);S.bag[t.i+3]++;S.produce++;toast(c[1]+' 획득!　+1');sound(825)}
+   else if(a.fed){audio.say(result.pat);a.wait=(a.wait||0)+3;toast('쓰담쓰담 · '+c[0]+'의 기다림이 3초 줄었어요')}
+   else if(!S.feed){audio.say(result.noFeed);toast(result.noFeed);return open('shop')}
+   else{audio.say(result.feed[t.i]);S.feed--;a.fed=true;a.wait=0;a.love++;toast(c[0]+' 먹이 주기 완료　♥ '+a.love)}
    t.jump=clock;burst(t,0xff7464)
  }
  sound(480);commitState()
