@@ -30,6 +30,9 @@ test('the game cards open their own pages and each game links back to the launch
     { path: 'words.html', entry: './word-game.js', backClass: 'back-link' },
     { path: 'doll-park/', entry: './main.js', backClass: 'park-home' },
     { path: 'acorn-farm/', entry: './main.js', backClass: 'farm-home' },
+    { path: 'dino-forest/', entry: './main.js', backClass: 'forest-home' },
+    { path: 'submarine/', entry: './main.js', backClass: 'sea-home' },
+    { path: 'kitty-fishing/', entry: './main.js', backClass: 'fishing-home' },
   ];
 
   assert.equal(choices.length, games.length);

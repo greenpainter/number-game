@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#305f43">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>공룡의 숲 · 아기 티라노의 모험</title>
+  <link rel="icon" href="./rex.webp">
+  <link rel="stylesheet" href="./forest.css">
+  <script type="importmap">{"imports":{"three":"../vendor/three.module.js","three/addons/":"../vendor/"}}</script>
+</head>
+<body>
+  <canvas id="world" aria-label="공룡의 숲. 땅을 누르거나 방향키로 아기 티라노를 움직여요. 공룡을 누르면 함께 놀아요."></canvas>
+  <div id="loading" role="status"><img src="./rex.webp" alt="">공룡의 숲</div>
+  <nav aria-label="놀이 메뉴">
+    <a href="../" class="forest-home round" aria-label="홈으로" draggable="false">
+      <svg viewBox="0 0 40 40"><path d="M7 17v16q0 3 4 3h18q4 0 4-3V17L20 6Z" fill="#ffdc80"/><path d="M3 19 18 5q2-2 4 0l15 14-4 4L20 11 7 23Z" fill="#f37949"/><path d="M16 36V25a4 4 0 0 1 8 0v11Z" fill="#a76848"/></svg>
+    </a>
+    <button id="sound" class="round" aria-label="소리" aria-pressed="true">
+      <svg viewBox="0 0 40 40"><path d="M4 15h7L22 6v28L11 25H4Z" fill="#64c3ab"/><path class="on" d="M27 14q5 6 0 12M32 9q10 11 0 22" stroke-width="3"/><path class="off" d="m27 15 10 10m0-10L27 25" stroke-width="3.5"/></svg>
+    </button>
+    <button id="zoom" class="round" aria-label="숲 넓게 보기" aria-pressed="false">
+      <svg viewBox="0 0 40 40"><path d="m24 24 11 11" stroke-width="8"/><path d="m24 24 11 11" stroke="#e0a256" stroke-width="4"/><circle cx="16" cy="16" r="12" fill="#ade6e1"/><path d="M10 16h12" stroke-width="3"/><path class="on" d="M16 10v12" stroke-width="3"/></svg>
+    </button>
+    <button id="album" aria-haspopup="dialog">
+      <svg viewBox="0 0 42 40"><path d="M2 9Q10 6 21 12 31 6 40 9v25Q30 31 21 36 11 31 2 34Z" fill="#4bb192"/><path d="M5 6Q13 4 21 9 29 4 37 6v24Q29 28 21 33 13 28 5 30Z" fill="#fff4c4"/><path d="M21 9v23M11 14l4 1m-4 5 4 1"/><path fill="#fa8352" d="M26 5v14l4-4 3 2V4Z"/></svg>
+      친구 도감 <b id="count"></b>
+    </button>
+  </nav>
+  <div id="hint" role="status">
+    <svg viewBox="0 0 34 34"><path fill="#ef9340" d="M11 32q-5-3-2-9l-5-3q-5-5-1-7 4-1 8 3L8 7q0-5 4-4 2 0 5 11l3-9q3-5 6-1 1 2-2 12 7-4 9 0 1 3-5 6l-6 3q0 7-5 7Z"/></svg>
+    <span>땅이나 공룡을 눌러 봐!</span>
+  </div>
+  <button id="roar" aria-label="아기 티라노와 크앙 하고 울기"><img src="./rex.webp" alt=""><b>크앙!</b></button>
+  <button id="part" hidden><img alt=""><span>산책 끝</span></button>
+  <section id="play" aria-label="친구와 놀기" hidden>
+    <div id="name"></div>
+    <div class="moves">
+      <button id="feed">
+        <svg viewBox="0 0 40 40"><path d="M12 30Q0 14 35 4 38 32 18 33Z" fill="#85c841"/><path d="M6 36 27 14M17 24v-7m1 7 8-1" stroke-width="3"/></svg>
+        먹이 주기
+      </button>
+      <button id="trick">
+        <svg viewBox="0 0 40 40"><path d="M18 4q2-4 4 0l4 9 10 2q4 1 1 4l-7 7 1 10q0 3-3 1l-8-5-8 5q-3 2-3-1l1-10-7-7q-3-3 1-4l10-2Z" fill="#ffbb32"/></svg>
+        <span></span>
+      </button>
+      <button id="walk">
+        <svg viewBox="0 0 40 40"><path fill="#7acde0" d="M6 34V23q-4-9 2-11 7-3 8 7L13 33q-3 5-7 1ZM26 24l-4-12q0-10 6-10 9 0 6 12l-1 9q-3 5-7 1Z"/><path d="m5 28 9 1m11-10 9-2"/></svg>
+        같이 걷기
+      </button>
+      <button class="round close" id="leave" aria-label="그만 놀기">×</button>
+    </div>
+  </section>
+  <dialog id="book" aria-labelledby="heading">
+    <button class="round close" aria-label="도감 닫기">×</button>
+    <h1 id="heading">친구 도감</h1>
+    <p>공룡을 누르면 만나러 가요.</p>
+    <div id="pages"></div>
+  </dialog>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

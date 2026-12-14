@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#80dfff">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>냥이 선장의 배낚시</title>
+  <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./fishing.css">
+  <script type="importmap">{"imports":{"three":"../vendor/three.module.js","three/addons/":"../vendor/"}}</script>
+</head>
+<body>
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <defs>
+      <symbol id="house" viewBox="0 0 48 48">
+        <path d="M9 22 24 9 39 22V39Q39 42 36 42H12Q9 42 9 39Z" fill="#ffda77"/>
+        <path d="M4 21 21 6Q24 3 27 6L44 21Q46 27 40 27L24 14 8 27Q2 27 4 21Z" fill="#ff704d"/>
+        <path d="M19 42V33A5 5 0 0 1 29 33V42Z" fill="#40bcca"/>
+      </symbol>
+      <symbol id="volume" viewBox="0 0 48 48">
+        <path d="M6 16H13L23 7Q26 5 26 10V38Q26 43 23 41L13 32H6Q3 32 3 29V19Q3 16 6 16Z" fill="#36c2e9"/>
+        <path d="M32 17Q39 24 32 31M38 11Q51 24 38 37" fill="none" stroke-width="4"/>
+      </symbol>
+      <symbol id="silent" viewBox="0 0 48 48">
+        <path d="M6 16H13L23 7Q26 5 26 10V38Q26 43 23 41L13 32H6Q3 32 3 29V19Q3 16 6 16Z" fill="#9eb7cb"/>
+        <path d="M32 18 44 30M44 18 32 30" stroke="#ee5649" stroke-width="4.5"/>
+      </symbol>
+      <symbol id="album" viewBox="0 0 48 48">
+        <rect x="6" y="6" width="34" height="37" rx="5" fill="#2c8fc5"/>
+        <path d="M35 35H12Q5 35 8 41H38V35" fill="#fffef2"/>
+        <rect x="6" y="3" width="35" height="33" rx="5" fill="#4ed3ce"/>
+        <path d="M12 4V35" fill="none"/>
+        <path d="M17 14 22 17Q30 9 37 20Q30 30 22 23L17 26L18 20Z" fill="#ffb732" stroke-width="2.1"/>
+        <circle cx="31" cy="19" r="1" fill="currentColor"/>
+      </symbol>
+      <symbol id="fold" viewBox="0 0 48 48">
+        <path d="M4 10 17 5 31 10 44 5V38L31 43 17 38 4 43Z" fill="#ffe3a0"/>
+        <path d="M17 5V38L31 43V10Z" fill="#8ce0da"/>
+        <path d="M10 33Q11 25 17 28T32 29" stroke-dasharray="2 5" fill="none"/>
+        <path d="M33 26Q24 17 24 12A9 9 0 1 1 42 12Q42 17 33 26Z" fill="#ff6553"/>
+        <circle cx="33" cy="12" r="3.5" fill="#fff6dd" stroke="none"/>
+      </symbol>
+      <symbol id="wheel" viewBox="0 0 48 48">
+        <path d="M24 3V45M3 24H45M9 9 39 39M9 39 39 9" stroke-width="5"/>
+        <circle cx="24" cy="24" r="15.5" fill="none" stroke-width="7"/>
+        <circle cx="24" cy="24" r="15.5" stroke="#ff9254" fill="none" stroke-width="3"/>
+        <circle cx="24" cy="24" r="5.5" fill="#fff7db"/>
+      </symbol>
+      <symbol id="float" viewBox="0 0 48 48">
+        <g transform="rotate(29 24 24)">
+          <path d="M24 4V43" stroke-width="4"/>
+          <ellipse cx="24" cy="26" rx="11" ry="15" fill="#fffbea"/>
+          <path d="M13 26A11 15 0 0 1 35 26Z" fill="#ff6046"/>
+          <circle cx="24" cy="5" r="3.5" fill="#ff6046"/>
+        </g>
+        <path d="M3 39Q8 35 13 39T23 39T33 39T43 39" fill="none" stroke-width="3" stroke="#166598"/>
+      </symbol>
+      <symbol id="pull" viewBox="0 0 48 48">
+        <path d="M7 22 24 5 41 22H31V42H17V22Z" fill="#fff9df" stroke-width="4"/>
+      </symbol>
+      <symbol id="times" viewBox="0 0 48 48"><path d="M12 12 36 36M36 12 12 36" stroke-width="6"/></symbol>
+    </defs>
+  </svg>
+  <main id="play" data-phase="dock">
+    <div id="rays" hidden></div>
+    <canvas id="sea" aria-label="고양이 선장의 낚싯배와 바다"></canvas>
+    <div id="splash" hidden>!</div>
+    <div id="course" hidden></div>
+    <nav aria-label="놀이 메뉴">
+      <a class="fishing-home round" href="../" aria-label="홈으로, 놀이 선택 화면으로 돌아가기" draggable="false"><svg><use href="#house"/></svg></a>
+      <button class="round" id="sound" aria-pressed="true" aria-label="소리"><svg><use href="#volume"/></svg></button>
+      <button id="book"><svg><use href="#album"/></svg>도감 <strong id="score"></strong></button>
+    </nav>
+    <button id="map"><svg><use href="#fold"/></svg><span id="location">항구</span></button>
+    <div id="control">
+      <div id="hint" role="status" hidden></div>
+      <button id="action" class="primary"><svg><use href="#wheel"/></svg><span>출항하기</span></button>
+    </div>
+    <section id="prize" aria-live="polite" hidden>
+      <div id="confetti"></div>
+      <h1 id="congrats"></h1>
+      <div id="result"><span id="name"></span><strong id="length"></strong></div>
+      <div class="again">
+        <button id="cruise"><svg><use href="#wheel"/></svg>배 타기</button>
+        <button id="repeat" class="primary"><svg><use href="#float"/></svg>또 낚시</button>
+      </div>
+    </section>
+    <div id="loading">배를 준비하고 있어요…</div>
+  </main>
+  <div id="shade" hidden>
+    <section id="sheet" role="dialog" aria-modal="true" aria-labelledby="title">
+      <h2 id="title"></h2>
+      <button id="close" class="round" aria-label="닫기"><svg><use href="#times"/></svg></button>
+      <div id="contents"></div>
+      <p id="detail" aria-live="polite"></p>
+    </section>
+  </div>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

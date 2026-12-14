@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+  <meta name="theme-color" content="#04679f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>잠수함 바다 여행 · 놀이책</title>
+  <link rel="icon" href="../icon.svg">
+  <link rel="stylesheet" href="./sea.css">
+  <script type="importmap">{"imports":{"three":"../vendor/three.module.js"}}</script>
+</head>
+<body>
+<main>
+  <canvas id="sea" aria-label="잠수함 바다 여행. 바다를 누르거나 손가락을 끌어 움직여요. 잠수함을 누르면 친구를 찾아요."></canvas>
+  <canvas id="bubbles" aria-hidden="true"></canvas>
+  <header>
+    <a class="sea-home coin" href="../" aria-label="홈으로 돌아가기" draggable="false">
+      <svg viewBox="0 0 40 40" aria-hidden="true">
+        <path d="M7 17v16q0 3 3 3h20q3 0 3-3V17L20 6Z" fill="#ffcf61"/>
+        <path d="M15 36V26a5 5 0 0 1 10 0v10Z" fill="#31bacb"/>
+        <path d="M2 17 17 4Q20 1 23 4L38 17Q39 23 33 22L20 11 7 22Q1 23 2 17Z" fill="#ff7153"/>
+      </svg>
+    </a>
+    <button class="coin" id="sound" aria-label="소리 끄기" aria-pressed="true">
+      <svg viewBox="0 0 40 40" aria-hidden="true">
+        <path fill="#43cedf" d="M4 16q0-3 3-3h5L20 6q3-2 3 2v24q0 4-3 2l-8-7H7q-3 0-3-3Z"/>
+        <path class="on" d="M28 13q6 7 0 14M33 8q10 12 0 24" stroke-width="3.4"/>
+        <path class="off" d="M28 15l10 10M38 15 28 25" stroke="#e94846" stroke-width="4"/>
+      </svg>
+    </button>
+    <div id="place" aria-live="polite"><strong>산호 정원</strong><span aria-hidden="true"><i></i><i></i><i></i></span></div>
+    <button id="book" class="coin" aria-haspopup="dialog" aria-label="바다 도감 열기">
+      <svg viewBox="0 0 44 42" aria-hidden="true">
+        <path fill="#2d9ff9" d="M3 7q8-4 19 2 11-6 19-2v29q-10-3-19 1-9-4-19-1Z"/>
+        <path fill="#fbf5dc" d="M6 3q9-2 16 3 7-5 16-3v28q-11-1-16 3-5-4-16-3Z"/>
+        <path d="M22 6v27" stroke="#b6a37c"/>
+        <path d="m22 9 4 7 8 1-6 6 1 7-7-4-7 4 1-7-6-6 8-1Z" fill="#ffbf20" stroke="#e48a20" stroke-width="1.6"/>
+      </svg>
+      <span id="count">0/12</span>
+    </button>
+  </header>
+  <button id="prev" class="arrow" aria-label="왼쪽 바다로 여행하기">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M25 7 12 20l13 13"/></svg>
+  </button>
+  <button id="next" class="arrow" aria-label="오른쪽 바다로 여행하기">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M15 7l13 13-13 13"/></svg>
+  </button>
+  <div id="hint" role="status" hidden></div>
+  <div id="start">잠수함을 준비하고 있어요…</div>
+  <dialog aria-labelledby="album-title">
+    <div class="sheet">
+      <div class="sheet-heading">
+        <button class="coin" id="close" aria-label="도감 닫기" autofocus>
+          <svg viewBox="0 0 40 40" aria-hidden="true"><path d="m10 10 20 20m0-20L10 30" stroke-width="5.5"/></svg>
+        </button>
+        <h1 id="album-title">바다 도감 <span></span></h1>
+        <div id="pearls"><img alt="진주" src="./stickers/shell0.webp"><b></b></div>
+      </div>
+      <div id="pages"></div>
+      <p>그림을 누르면 친구를 찾아가요.</p>
+    </div>
+  </dialog>
+</main>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
