@@ -142,6 +142,26 @@ p {
   --frame: #ffdfad;
 }
 
+.new-link {
+  display: inline-block;
+  margin-left: .5em;
+  padding: .25em .65em;
+  font-weight: 800;
+  border-radius: 20px;
+  color: #136150;
+  background: #daf1da;
+  text-decoration: none;
+}
+#new-games { scroll-margin-block-start: 16px; }
+.train-kingdom-choice { --action: #116a60; --frame: #b4e5c9; }
+.construction-choice { --action: #935117; --frame: #ffe4ad; }
+.little-chef-choice { --action: #a13c45; --frame: #ffd7bd; }
+.space-crew-choice { --action: #52408f; --frame: #c4b6ef; }
+.animal-band-choice { --action: #853e6a; --frame: #f0c5dd; }
+.fossil-dig-choice { --action: #885529; --frame: #edc99b; }
+.car-garage-choice { --action: #295f86; --frame: #b5d9ea; }
+.magnet-blocks-choice { --action: #1f696e; --frame: #b1e2e4; }
+
 @media (min-width: 631px) {
   .game-choices {
     --gap: 14px;

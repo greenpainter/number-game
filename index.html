@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#faf4e7">
   <meta name="apple-mobile-web-app-title" content="놀이책">
-  <meta name="description" content="자동차 마을을 둘러보고 영어 단어를 배워요. 놀이터와 목장, 공룡의 숲에서 놀고 잠수함 여행, 배낚시와 악기 연주도 즐겨요.">
+  <meta name="description" content="기차 운전, 건설, 요리, 우주 탐험, 동물 합주, 공룡 발굴, 자동차 정비, 자석 블록 등 열여섯 가지 놀이를 즐겨요.">
   <title>어떤 놀이를 할까요?</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
@@ -15,7 +15,7 @@
   <main class="launcher">
     <header class="launcher-heading">
       <h1>어떤 놀이를 할까요<span>?</span></h1>
-      <p>마음에 드는 그림을 눌러요.</p>
+      <p>마음에 드는 그림을 눌러요. <a class="new-link" href="#new-games">새 놀이 8개 보기 ↓</a></p>
     </header>
 
     <div class="game-choices">
@@ -98,6 +98,86 @@
             <p id="music-description">열 가지 악기를 연주해요.</p>
           </div>
           <span class="play-action" id="music-play">놀이 시작 <span aria-hidden="true">→</span></span>
+        </div>
+      </a>
+      <a class="game-choice train-kingdom-choice" href="./train-kingdom/" id="new-games" aria-labelledby="train-kingdom-title train-kingdom-play" aria-describedby="train-kingdom-description">
+        <img class="choice-picture" src="./images/play-train-kingdom.webp" alt="" width="810" height="464" loading="lazy">
+        <div class="choice-info">
+          <div>
+            <h2 id="train-kingdom-title">기차 왕국</h2>
+            <p id="train-kingdom-description">철로를 잇고 기차를 운전해요.</p>
+          </div>
+          <span class="play-action" id="train-kingdom-play">놀이 시작 <span aria-hidden="true">→</span></span>
+        </div>
+      </a>
+      <a class="game-choice construction-choice" href="./construction/" aria-labelledby="construction-title construction-play" aria-describedby="construction-description">
+        <img class="choice-picture" src="./images/play-construction.webp" alt="" width="810" height="464" loading="lazy">
+        <div class="choice-info">
+          <div>
+            <h2 id="construction-title">중장비 건설 현장</h2>
+            <p id="construction-description">흙을 나르고 건물을 올려요.</p>
+          </div>
+          <span class="play-action" id="construction-play">놀이 시작 <span aria-hidden="true">→</span></span>
+        </div>
+      </a>
+      <a class="game-choice little-chef-choice" href="./little-chef/" aria-labelledby="little-chef-title little-chef-play" aria-describedby="little-chef-description">
+        <img class="choice-picture" src="./images/play-little-chef.webp" alt="" width="810" height="464" loading="lazy">
+        <div class="choice-info">
+          <div>
+            <h2 id="little-chef-title">꼬마 요리사</h2>
+            <p id="little-chef-description">재료를 손질하고 요리를 대접해요.</p>
+          </div>
+          <span class="play-action" id="little-chef-play">놀이 시작 <span aria-hidden="true">→</span></span>
+        </div>
+      </a>
+      <a class="game-choice space-crew-choice" href="./space-crew/" aria-labelledby="space-crew-title space-crew-play" aria-describedby="space-crew-description">
+        <img class="choice-picture" src="./images/play-space-crew.webp" alt="" width="810" height="464" loading="lazy">
+        <div class="choice-info">
+          <div>
+            <h2 id="space-crew-title">우주 탐험대</h2>
+            <p id="space-crew-description">로켓을 조립하고 행성을 탐험해요.</p>
+          </div>
+          <span class="play-action" id="space-crew-play">놀이 시작 <span aria-hidden="true">→</span></span>
+        </div>
+      </a>
+      <a class="game-choice animal-band-choice" href="./animal-band/" aria-labelledby="animal-band-title animal-band-play" aria-describedby="animal-band-description">
+        <img class="choice-picture" src="./images/play-animal-band.webp" alt="" width="810" height="464" loading="lazy">
+        <div class="choice-info">
+          <div>
+            <h2 id="animal-band-title">동물 밴드</h2>
+            <p id="animal-band-description">동물 친구들과 합주해요.</p>
+          </div>
+          <span class="play-action" id="animal-band-play">놀이 시작 <span aria-hidden="true">→</span></span>
+        </div>
+      </a>
+      <a class="game-choice fossil-dig-choice" href="./fossil-dig/" aria-labelledby="fossil-dig-title fossil-dig-play" aria-describedby="fossil-dig-description">
+        <img class="choice-picture" src="./images/play-fossil-dig.webp" alt="" width="810" height="464" loading="lazy">
+        <div class="choice-info">
+          <div>
+            <h2 id="fossil-dig-title">공룡 발굴단</h2>
+            <p id="fossil-dig-description">화석을 발굴하고 뼈를 맞춰요.</p>
+          </div>
+          <span class="play-action" id="fossil-dig-play">놀이 시작 <span aria-hidden="true">→</span></span>
+        </div>
+      </a>
+      <a class="game-choice car-garage-choice" href="./car-garage/" aria-labelledby="car-garage-title car-garage-play" aria-describedby="car-garage-description">
+        <img class="choice-picture" src="./images/play-car-garage.webp" alt="" width="810" height="464" loading="lazy">
+        <div class="choice-info">
+          <div>
+            <h2 id="car-garage-title">자동차 정비소</h2>
+            <p id="car-garage-description">타이어를 갈고 자동차를 꾸며요.</p>
+          </div>
+          <span class="play-action" id="car-garage-play">놀이 시작 <span aria-hidden="true">→</span></span>
+        </div>
+      </a>
+      <a class="game-choice magnet-blocks-choice" href="./magnet-blocks/" aria-labelledby="magnet-blocks-title magnet-blocks-play" aria-describedby="magnet-blocks-description">
+        <img class="choice-picture" src="./images/play-magnet-blocks.webp" alt="" width="810" height="464" loading="lazy">
+        <div class="choice-info">
+          <div>
+            <h2 id="magnet-blocks-title">자석 블록 놀이터</h2>
+            <p id="magnet-blocks-description">블록을 붙이고 쌓고 무너뜨려요.</p>
+          </div>
+          <span class="play-action" id="magnet-blocks-play">놀이 시작 <span aria-hidden="true">→</span></span>
         </div>
       </a>
     </div>
