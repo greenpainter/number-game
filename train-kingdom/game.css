@@ -1,0 +1,72 @@
+#stage {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  background: radial-gradient(ellipse at 50% 40%, #d6ec91, #9dd668 65%, #6fb856);
+}
+.valley {
+  flex: 1;
+  min-height: 0;
+  background:
+    radial-gradient(ellipse at 20% 50%,#eff5a44d 4%,transparent 4.6%) 12px 8px/66px 41px,
+    radial-gradient(ellipse at 50% 30%,#388a422c 4%,transparent 5%) center/35px 55px;
+}
+#board { display: block; width: 100%; height: 100%; touch-action: none; }
+#board .land { cursor: pointer; }
+#board .track, #board .markers, #loco, #cars { pointer-events: none; }
+#board .track { filter: drop-shadow(0 3px 0 #5a452b55); }
+#board .puff {
+  pointer-events: none;
+  fill: white;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: steam .66s ease-out both;
+}
+@keyframes steam {
+  from { opacity: .95; }
+  to { opacity: 0; transform: translate(-17px,-60px) scale(2); }
+}
+#board .land:focus { outline: none; }
+#board .land:focus-visible { outline: 4px solid #186663; }
+.console {
+  display: flex;
+  background: #fffaea;
+  color: #255344;
+  box-shadow: 0 -4px #54872e59,0 -10px 24px #4850231a;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(10px, 1.8vw, 34px);
+  padding: clamp(11px,1.7vh,24px) 12px;
+  font-size: clamp(19px, 2.2vw, 32px);
+}
+.console button {
+  padding: 0 1em;
+  min-height: 54px;
+  border-radius: 20px;
+  background: #fff0c7;
+  border: 2px solid #f1d9a4;
+  box-shadow: 0 4px #e4bd78;
+}
+.console button:active { transform: translateY(3px); box-shadow: none; }
+.console button:disabled { opacity: .46; }
+.route-select { display: flex; align-items: center; gap: 10px; }
+.route-select button { padding: 0; min-width: 46px; min-height: 46px; font: bold 36px/1 sans-serif; border-radius: 50%; }
+#go { background: #14856b; border-color: #2eb183; color: #fff; box-shadow: 0 5px #0a634e; min-width: 7em; }
+#speed { background: #ffb838; color: #5a3708; min-width: 5em; border-color: #ffcd42; box-shadow: 0 4px #dd8c13; }
+@media (max-width: 910px) {
+  .console { gap: 8px; font-size: clamp(16px,2.35vw,21px); padding-inline: 5px; }
+  .console button { padding-inline: .58em; }
+  .route-select button { padding-inline: 0; }
+}
+@media (max-width: 699px) and (orientation: portrait) {
+  .console { flex-wrap: wrap; }
+  .route-select { width: 100%; justify-content: center; }
+  .console button { min-height: 41px; }
+  #go { min-width: 5em; }
+}
+@media (orientation:landscape) and (max-height:500px) {
+  .console { padding-block: 5px 9px; font-size: 15px; }
+  .console button { min-height: 36px; min-width: 36px; }
+  .route-select { gap: 6px; }
+  .route-select button { font-size: 27px; }
+}
