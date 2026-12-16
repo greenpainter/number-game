@@ -1,0 +1,158 @@
+#stage {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  background: linear-gradient(#8e4a25,#66331d);
+  --font: clamp(16px,2.1vmin,26px);
+  font-size: var(--font);
+}
+.dig-site {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(#63230945,#63230945), url(./dirt.webp) center / 100% 100%;
+  display: grid;
+  place-items: center;
+}
+canvas { position:absolute; width:100%; height:100%; pointer-events:none; }
+#stage[data-mode=dig] .dig-site { cursor: crosshair; }
+.bone { width: 100%; height: 100%; fill:#fff2ca; stroke:#875230; filter:drop-shadow(0 3px 1px #39190654); pointer-events:none; }
+.pit, .glint { position:absolute; transform: translate(-50%,-50%); touch-action:none; }
+.pit { width: 18%; height:31%; }
+.glint {
+  border: .16em dashed #fff5bbbf;
+  border-radius: 50%;
+  width:min(14vw,20vh);
+  aspect-ratio: 1;
+  animation: twinkle 2s ease-in-out infinite;
+  pointer-events:none;
+}
+.glint::before, .glint::after {
+  content: "";
+  position:absolute;
+  width:32%;
+  aspect-ratio:1;
+  top:-5%; right:1%;
+  background: #fff8ce;
+  clip-path:polygon(48% 0,61% 36%,100% 50%,62% 60%,50% 100%,36% 62%,0 50%,38% 37%);
+}
+.glint::after { width: 20%; top:19%; right:-8%; }
+@keyframes twinkle { 50% {opacity:.65;transform:translate(-50%,-50%) scale(.86)} }
+.lifted { animation: lift .4s ease-out; }
+@keyframes lift { 50% { transform:translate(-50%,-57%) scale(1.13); } }
+.journal {
+  position:absolute;
+  top:.55em;
+  left:50%;
+  transform:translateX(-50%);
+  display:flex; gap:.45em; white-space:nowrap;
+}
+.journal button, .action {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:.38em;
+  background:#fffae9;
+  color:#66401e;
+  border-radius:2em;
+  padding:.2em .84em .2em .3em;
+  min-height:44px;
+  border:2px solid #d79557;
+  box-shadow:0 3px #a05a2f,0 6px 8px #5726104a;
+}
+.journal button[aria-pressed=true], .action {
+  color:white;
+  background:linear-gradient(#27a793,#117967);
+  border-color:#ffedbc;
+  box-shadow:0 4px #0d4b3c,0 7px 8px #5726104a;
+}
+.sticker { display:block; width:2.2em; aspect-ratio:1; background: url(./dinosaurs.webp) no-repeat 0 0 / 200% 200%; }
+.specimens {
+  display:flex;
+  justify-content:center;
+  gap:1vw;
+  padding:1.6vmin;
+  height: 21%;
+  background:repeating-linear-gradient(0deg,#b86b2e0a 0 4px,#5022050e 6px 8px),linear-gradient(170deg,#d88843,#9b5025);
+  border-top:4px solid #fcb668;
+  box-shadow:0 -5px 0 #8b421a;
+  z-index:1;
+}
+.specimen {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  width:min(15%,22vh);
+  background:#57240cb0;
+  color:#ffe2af;
+  border-radius:2.5vmin;
+  padding: .45em;
+  box-shadow:inset 0 4px 6px #47140570,0 2px 0 #ffd48c8f;
+  touch-action:none;
+}
+.specimen .bone { flex:1; min-height:0; fill:#4e2718;stroke:#412013;opacity:.5;filter:none; }
+.specimen:not(.found) span { visibility:hidden; }
+.specimen.found { background: linear-gradient(#ffda98,#eea853); color:#633614; }
+.specimen.found .bone { fill:#fff6d7;stroke:#925a32;opacity:1;filter:drop-shadow(0 2px 1px #46150463); }
+.specimen[aria-pressed=true] { box-shadow:0 0 0 .25em #fff9bb; background:#6dd3b5; z-index:4; }
+#stage[data-mode=fit] .specimen:disabled { opacity:.42; }
+.action { align-self:center; min-height: 46px; font-size:1.33em; padding:.45em 1.4em; }
+.dig-site .action { position:absolute; bottom:6%; left:50%; transform:translateX(-50%); white-space:nowrap; }
+.notebook, .discovery {
+  position:absolute;
+  inset: max(15%, 60px) 6% 5%;
+  background: radial-gradient(#debf8655 1px, transparent 1.4px) 0 0 / 17px 17px, #fff1c9;
+  border: .4em solid #fff9de;
+  border-radius:4vmin;
+  box-shadow:0 4px #c49a64,0 8px #efd197,0 12px #ae683d,0 20px 24px #5421076e;
+}
+.slot { position:absolute; }
+.slot .bone { fill:#cfab73;stroke:#a9773c;filter:none; }
+.slot.target { z-index:1; }
+.slot.target .bone { stroke:#056d5d;fill:#75dbbd;filter:drop-shadow(0 0 6px #53d88e); }
+.slot:disabled .bone { fill:#fff8de;stroke:#6b4123;filter:drop-shadow(1px 3px 1px #74472554); }
+.discovery { display:flex; align-items:center; justify-content:center; gap:3%; padding:3%; }
+.discovery .sticker { width:min(42vw,40vh); filter:drop-shadow(0 8px 4px #82401044); }
+.discovery h2 { margin:0; color:var(--accent); font-size:clamp(32px,5vw,80px); font-weight:400; }
+.discovery p { max-width:15em; font-size:1.35em; word-break:keep-all; color:#623717; }
+@media (orientation: portrait) {
+  .specimens { min-height:17vh; height:auto; padding:1vh 1vw; }
+  .specimen { width:15%; max-height:17vh; }
+  .specimen .bone { height:9vh; }
+  .pit { width: 21%; }
+  .discovery { flex-direction:column; text-align:center; }
+  .discovery .sticker { width:min(63vw,32vh); }
+  .notebook { inset:20% 2% 12%; }
+}
+@media (max-width:650px) and (orientation:portrait) {
+  .specimens { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr)); gap:7px; padding:9px; height:26%; }
+  .specimen { width:100%; min-height:0; flex-direction:row; font-size:14px; }
+  .specimen .bone { max-width:64%; height:100%; }
+  .specimen span { width: 35%; }
+  .specimens .action { grid-column:1/-1; grid-row:1/-1; }
+  .journal button { padding:.14em .39em; font-size:14px; }
+  .journal { gap:.1em; }
+  .notebook { inset:24% 1% 20%; }
+}
+@media (max-height:540px) and (orientation:landscape) {
+  .journal { top:.15em; font-size:13px; }
+  .journal button { min-height:32px; padding-block:0; }
+  .specimens { height:23%; }
+  .specimen { flex-direction:row; gap:.3em; font-size:13px; width:14%; }
+  .specimen span { flex:none; }
+  .notebook,.discovery { top:42px; }
+  .action { font-size:1.15em; padding:.2em .9em; min-height:36px; }
+  .discovery .sticker { width:min(31vw,35vh); }
+  .discovery p { margin:.25em 0; font-size:1em; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .glint,.lifted { animation:none; }
+}
+@media (max-width:390px) {
+  .journal button { font-size:12px; min-height:40px; }
+}
+@media (max-width:350px) {
+  .journal button { padding-inline:.12em; gap:.15em; }
+}
