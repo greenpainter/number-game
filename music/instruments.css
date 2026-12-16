@@ -1,0 +1,384 @@
+.kit { display: block; width: 100%; height: 100%; overflow: visible; }
+.drum-art, .bear { transform-origin: center; transform-box: fill-box; pointer-events: none; }
+.hitbox { fill: transparent; }
+.drum .drum-art { transition: transform .09s ease-out; }
+.drum.down .drum-art { transform: translateY(7px) scale(.965); filter: brightness(1.12); transition: none; }
+.drum.crash.down .drum-art, .drum.ride.down .drum-art { transform: rotate(-7deg) scaleY(.89); }
+.drum.target .drum-art { filter: drop-shadow(0 0 7px white) drop-shadow(0 0 12px #ff8400); }
+.drum.target .hitbox { stroke: #fff; stroke-width: 8; stroke-dasharray: 18 7; }
+[data-note].target:not(.drum) {
+  outline: 5px solid white;
+  outline-offset: -5px;
+  box-shadow: 0 0 0 4px #ff9b15, 0 0 24px 9px #ffcf39;
+  z-index: 1;
+  background-color: #ffe674;
+}
+[data-note].target .note-name { background: #ffb319; color: #512d13; border-radius: 50%; }
+[data-note] > * { pointer-events: none; }
+.drum > .hitbox { pointer-events: all; }
+#surface:not(.drums, .percussion, .guitar) { top: 8%; }
+.note-name {
+  position: relative;
+  display: grid;
+  place-items: center;
+  font-size: clamp(15px, 2.5vw, 37px);
+  min-width: 1.5em;
+  min-height: 1.5em;
+}
+.note-name small {
+  position: absolute;
+  font: 700 .54em/1 sans-serif;
+  bottom: 100%;
+  margin-bottom: -.35em;
+}
+.note-name.low small { bottom: auto; top: 100%; margin-top: -.35em; }
+
+/* The keyboard's black keys sit over the playable boundaries between whites. */
+.piano-frame {
+  --case: #40364a;
+  --edge: #261e2e;
+  width: min(96%, 1600px);
+  height: min(77%, 39vw);
+  min-height: 48%;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 0 1.9% 2.1%;
+  border-radius: 3vw;
+  background: linear-gradient(#ffffff2c, transparent 28%, #0002), var(--case);
+  box-shadow: inset 0 4px 0 #ffffff44, 0 9px var(--edge), 0 14px 8px #773a242b;
+}
+.epiano .piano-frame { --case: #0baba7; --edge: #036d6e; }
+.organ .piano-frame {
+  --case: #ab532f;
+  --edge: #632c1a;
+  height: min(58%, 33vw);
+  margin-top: min(13vh, 15vw);
+}
+.pipes {
+  position: absolute;
+  display: flex;
+  align-items: end;
+  bottom: 99%;
+  width: 82%;
+  left: 9%;
+  height: 45%;
+  gap: .3%;
+}
+.pipes i {
+  flex: 1;
+  border-radius: .6vw .6vw 0 0;
+  background: linear-gradient(90deg,#885944,#ffefc6 21%,#ffd16a 43%,#c5752e 90%,#ffbe4d);
+}
+.fallboard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2%;
+  height: 19%;
+  color: #ffd779;
+  text-shadow: 0 3px 1px #0004;
+  font-size: clamp(18px, 4.5vh, 39px);
+}
+.fallboard i {
+  width: 14%;
+  height: 48%;
+  background: repeating-linear-gradient(90deg, #0005 0 4%, transparent 4% 8%);
+  border-radius: 2vw;
+}
+.keys {
+  display: flex;
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: #211c27;
+  border: 4px solid var(--edge);
+  border-top: 6px solid #c13247;
+  border-radius: 0 0 1.3vw 1.3vw;
+}
+.white, .black {
+  border-radius: 0 0 .9vw .9vw;
+  transition: box-shadow .07s;
+}
+.white {
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  flex: 1;
+  margin: 0 1px;
+  padding-bottom: min(3.1vh, 3vw);
+  background: linear-gradient(#0002, transparent 12%, #fff 83%,#fff9eb), #faf6f0;
+  box-shadow: inset 0 -10px 0 #c6b89e, inset 0 -13px 3px #e9dccc, inset 2px 0 2px #fff;
+}
+.white .note-name { color: var(--tint); text-shadow: 0 1px #2e201633; }
+.black {
+  background: linear-gradient(90deg,#1e1e28,#514f5b 12%,#292937 38%,#222332 84%,#403a4c);
+  position: absolute;
+  z-index: 2;
+  top: -1px;
+  transform: translateX(-50%);
+  height: 60%;
+  width: calc(66% / var(--count));
+  border: 2px solid #1c1825;
+  box-shadow: inset 0 -11px 0 #191720, inset 0 -15px 0 #5c5969, 3px 6px 4px #22172244;
+}
+.white.down, .white.target { background: linear-gradient(#ffffff6b, #ffffffb3), var(--tint); box-shadow: inset 0 -3px 0 var(--tint); }
+.white.down .note-name { color: var(--ink); }
+.black.down { background: #675091; box-shadow: inset 0 -5px 0 #291e3a; }
+
+/* Resonators, strings and tines share one diatonic scale. */
+.frame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45%;
+  position: relative;
+  isolation: isolate;
+  width: min(94%, 1540px);
+  height: min(88%, 45vw);
+  min-height: 60%;
+}
+.pitched {
+  position: relative;
+  height: var(--length);
+  flex: 1;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+.marimba .frame::before, .marimba .frame::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  background: linear-gradient(#feb660, #994c24);
+  border-radius: 22px;
+  box-shadow: 0 5px #773617;
+  left: -1.5%;
+  width: 103%;
+  height: 10%;
+  top: 18%;
+  transform: rotate(5deg);
+}
+.marimba .frame::after { top: 72%; transform: rotate(-5deg); }
+.marimba .pitched {
+  color: white;
+  border-radius: clamp(10px,1.5vw,26px);
+  text-shadow: 0 2px 2px #93340077;
+  background: linear-gradient(90deg, #0001, #fff2 16%, transparent 47%, #0001), var(--tint);
+  box-shadow: inset 0 5px 0 #ffffff57, inset -3px -6px 0 #0002, 0 9px var(--tint), 0 13px #733821, 0 15px 6px #9d49254a;
+}
+.marimba .pitched::before, .marimba .pitched::after {
+  content: "";
+  background: radial-gradient(circle at 36% 28%,white,#ffe3a3 29%,#c7761c 68%);
+  box-shadow: 0 2px 0 #6c381455;
+  position: absolute;
+  top: 11%;
+  width: 24%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+.marimba .pitched::after { top: auto; bottom: 11%; }
+.marimba .down { box-shadow: inset 0 5px 10px #0004, 0 4px #87471c; filter: brightness(1.24); }
+.harp .frame, .kalimba .frame, .fretboard {
+  background: repeating-linear-gradient(92deg,#d2964a10 5px, #77391915 7px, transparent 13px),
+    linear-gradient(92deg,#e18436, #ffc674 20%, #e79948 55%,#ffbf65 88%, #bf5c1d);
+  border: 4px solid #a05624;
+  box-shadow: inset 0 5px 0 #ffe9b07d, inset 0 -5px 0 #98461280, 0 9px #8f421a, 0 15px 12px #99390837;
+}
+.harp .frame {
+  gap: 0;
+  width: min(90%, 1440px);
+  align-items: end;
+  border: 0;
+  border-radius: 6vw 2vw 3vw 3vw;
+  border-left: clamp(14px, 4vw, 65px) solid #ed9f24;
+  border-bottom: clamp(14px, 2.6vw, 40px) solid #e89623;
+  background: linear-gradient(0deg,#fcd09755,transparent 60%);
+  box-shadow: -6px 6px #b26818;
+}
+.harp .frame::before {
+  content: "";
+  position: absolute;
+  width: 6vw;
+  height: 6vw;
+  left: -4.6vw;
+  top: -2%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 33% 29%,white, #ffe683 18%,#ffbb25 46%,#c6700f 72%);
+}
+.harp i {
+  position: absolute;
+  width: 8%;
+  height: 94%;
+  top: 0;
+  border-radius: 12px;
+  background: linear-gradient(90deg,#0002, #fff7 48%,#0002),var(--tint);
+}
+.harp i::before {
+  content: "";
+  position: absolute;
+  border-radius: 100%;
+  top: 0;
+  left: -150%;
+  width: 400%;
+  aspect-ratio: 1;
+  background: radial-gradient(circle at 33% 29%,#fff, #ffe683 18%,#ffbb25 46%,#c6700f 75%);
+}
+.harp .neck {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.harp .frame::before { z-index: 1; pointer-events: none; }
+.harp .note-name, .bells .note-name {
+  position: absolute;
+  bottom: 6%;
+  border-radius: 50%;
+  padding: .1em;
+  color: white;
+  background: var(--tint);
+  box-shadow: inset 0 2px 0 #ffffff80, 0 4px #7d400c55;
+}
+.harp .note-name small, .bells .note-name small { color: var(--ink); bottom: 108%; }
+.harp .note-name.low small, .bells .note-name.low small { top: 107%; }
+.harp .down i, .kalimba .down i { animation: vibrate .18s infinite alternate ease-in-out; filter: brightness(1.4); }
+@keyframes vibrate {
+  0%, 50%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-22%); }
+  75% { transform: translateX(22%); }
+}
+.kalimba .frame {
+  width: min(86%, 1300px);
+  border-radius: 10% / 17%;
+  padding: 3% 3% 2%;
+  align-items: start;
+}
+.kalimba .frame::before {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  content: "";
+  bottom: 6%;
+  height: 48%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 7px double #ffd074;
+  background: radial-gradient(#5e301e,#281513);
+}
+.kalimba .frame::after {
+  position: absolute;
+  z-index: 2;
+  content: "";
+  top: 18%;
+  width: 97%;
+  height: 7%;
+  border-radius: 20px;
+  background: linear-gradient(#c08a12,#ffe89b 23%,#ffcb50 54%,#ac6413);
+  box-shadow: 0 4px 3px #6f320e6b;
+  pointer-events: none;
+}
+.kalimba .pitched { justify-content: end; padding-bottom: min(2vh,1.5vw); }
+.kalimba i {
+  position: absolute;
+  background: linear-gradient(90deg,#868e9a,#fffef5 22%,#ebe9e2 63%,#969da9);
+  border-radius: 1vw 1vw 3vw 3vw;
+  box-shadow: inset 0 -6px #595e70, 2px 7px 6px #532c2161;
+  inset: 0 5%;
+}
+.kalimba .note-name { color: #443b34; }
+.bells .frame { display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(2, 1fr); gap: 3% 1%; }
+.bells .pitched { width: 100%; height: 100%; border-radius: 50%; }
+.bells .pitched { min-height: 0; }
+.bells .pitched:nth-child(n+9) { left: 53%; }
+.bell {
+  color: var(--tint);
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 4px 2px #98551f33);
+}
+.bells .note-name { bottom: auto; top: 55%; transform: translateY(-50%); background: #fffc; color: var(--ink); }
+.bells .down .bell { transform-origin: 50% 10%; transform: rotate(-12deg); filter: brightness(1.3); }
+.fretboard { position: relative; width: 96%; height: min(87%, 46vw); min-height: 70%; padding: 1%; border-radius: 26px; display: grid; grid-template-rows: repeat(6,1fr); }
+.string { display: flex; min-height: 0; }
+.fret {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  position: relative;
+  border-right: 5px solid #894723;
+  box-shadow: inset -3px 0 #ffd98c;
+}
+.fret:last-child { border: none; box-shadow: none; }
+.fret:first-child { background: #844222; color: white; }
+.fret::before {
+  position: absolute;
+  content: "";
+  width: 100%;
+  height: var(--gauge);
+  background: linear-gradient(white,#877665);
+  box-shadow: 0 2px 3px #4e261b9c;
+}
+.fret .note-name {
+  border-radius: 50%;
+  background: #ffdf9a;
+  font-size: clamp(13px, min(2.1vw, 3.6vh), 29px);
+  color: #632f15;
+}
+.fret.down .note-name { background: white; transform: scale(1.22); }
+.fret.down::before { background: white; }
+.percussion-grid {
+  display: grid;
+  width: min(92%, 1400px);
+  height: 94%;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  grid-template-rows: repeat(2, minmax(0,1fr));
+  gap: 3% 2%;
+}
+.percussion-pad {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  border-radius: 22%;
+  padding: .25em .1em .4em;
+  background: #fffdf5c9;
+  border: 3px solid #fff;
+  box-shadow: 0 5px var(--tint), 0 8px 10px #ae5e2633;
+  font-size: clamp(14px, min(2vw, 3.7vh), 30px);
+}
+.percussion-pad i {
+  display: block;
+  height: min(84%, 18vw);
+  aspect-ratio: 1;
+  max-height: calc(100% - 1.25em);
+  background: url("./percussion.webp") var(--sprite) / 400% 200% no-repeat;
+}
+.percussion-pad.down { background: #ffebb0; box-shadow: 0 2px var(--tint); }
+.percussion-pad.down i { transform: rotate(-7deg) scale(.95); }
+.bells .frame[data-count="8"] { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 650px) {
+  .marimba .note-name, .white .note-name { font-size: 5vw; }
+}
+@media (max-width: 580px) and (orientation: portrait) {
+  .percussion-grid { width: 100%; gap: 12px; grid-template-columns: repeat(2,1fr); grid-template-rows: repeat(4, minmax(0, 1fr)); }
+  .percussion-pad { flex-direction: row; border-radius: 22px; padding: .15em; }
+  .percussion-pad i { height: min(90%, 20vw); max-height: none; }
+  .percussion-pad span { max-width: 49%; word-break: keep-all; }
+}
+@media (max-height: 480px) {
+  .note-name { font-size: 16px !important; }
+  .white { padding-bottom: 10px; }
+  .piano-frame { padding-bottom: 6px; height: 79%; }
+  .organ .piano-frame { height: 60%; }
+  .fallboard { font-size: 14px; }
+  .fret .note-name { min-height: 1em; font-size: 12px !important; }
+  .marimba .pitched::before, .marimba .pitched::after { width: 16%; }
+}

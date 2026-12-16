@@ -137,6 +137,11 @@ p {
   --frame: #88def0;
 }
 
+.music-choice {
+  --action: #ab4430;
+  --frame: #ffdfad;
+}
+
 @media (min-width: 631px) {
   .game-choices {
     --gap: 14px;

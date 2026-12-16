@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#ffefd3">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="곰돌이 음악대">
+  <title>곰돌이 음악대 · 놀이책</title>
+  <link rel="icon" href="./bear.webp">
+  <link rel="preload" href="./jua.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./bear.webp" as="image">
+  <link rel="stylesheet" href="./studio.css">
+  <link rel="stylesheet" href="./instruments.css">
+</head>
+<body>
+  <main class="studio">
+    <header>
+      <a class="tool music-home" href="../" aria-label="놀이책으로 돌아가기">
+        <svg viewBox="0 0 24 24"><path fill="currentColor" stroke-width="1" d="M2 10Q1 9 3 8l7-6Q12 0 14 2l7 6Q23 10 21 11h-1v9q0 2-2 2h-4v-6q0-1-1-1h-2q-1 0-1 1v6H6q-2 0-2-2v-9z"/></svg>
+      </a>
+      <h1>곰돌이 <span>음악대</span><svg viewBox="0 0 40 40"><path fill="#30b6a2" d="M10 9 35 3v23a7 6 -20 1 1 -5-6v-9l-15 4v16a7 6 -20 1 1 -5-6Z"/></svg></h1>
+      <div class="tools">
+        <button class="tool" id="guide" aria-label="따라 연주" aria-pressed="false">
+          <svg viewBox="0 0 24 24"><path d="m12 2 3 6 6.5.9q1.1.2.3 1.1L17 14.8l1.2 6.4q.1 1-.8.6L12 19l-5.4 2.8q-.9.4-.8-.6L7 14.8 2.2 10q-.8-.9.3-1.1L9 8Z" fill="#ffce41" stroke="#e69a17"/></svg>
+          <span>따라 연주</span>
+        </button>
+        <button class="tool" id="record" aria-label="녹음 시작" aria-pressed="false">
+          <span class="record-dot"></span><span id="timer">녹음</span>
+        </button>
+        <button class="tool" hidden id="playback" aria-label="녹음 듣기" aria-pressed="false">
+          <svg viewBox="0 0 24 24"><path class="off" d="M6 4q0-2 2-1l13 8q1.5 1 0 2L8 21q-2 1-2-1z" fill="currentColor"/><rect class="on" x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/></svg>
+        </button>
+        <button class="tool" id="tempo" aria-label="메트로놈" title="메트로놈" aria-expanded="false" aria-controls="tempo-panel">
+          <svg viewBox="0 0 24 24"><path d="M9 3h5l5 18H3zM5 16h12M11 16 21 4M16 7l3 2"/></svg>
+        </button>
+        <button class="tool" id="sound" aria-label="소리 끄기" title="소리 끄기" aria-pressed="false">
+          <svg viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2z" fill="currentColor"/><path class="off" d="M16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14"/><path class="on" d="m16 9 6 6m0-6-6 6"/></svg>
+        </button>
+        <button class="tool" id="expand" aria-label="크게 보기" title="크게 보기" aria-pressed="false">
+          <svg viewBox="0 0 24 24"><path class="off" d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/><path class="on" d="M9 3v6H3m12-6v6h6m0 6h-6v6m-6 0v-6H3"/></svg>
+        </button>
+      </div>
+      <div id="tempo-panel" class="panel" hidden>
+        <button id="tick" aria-pressed="false">메트로놈 <span>켜기</span></button>
+        <div>
+          <button id="slower" aria-label="느리게">−</button>
+          <output id="bpm" for="speed">100 BPM</output>
+          <button id="faster" aria-label="빠르게">+</button>
+        </div>
+        <input id="speed" aria-label="빠르기" type="range" min="40" max="200" step="5" value="100">
+      </div>
+    </header>
+    <div class="lesson" hidden>
+      <button id="song" aria-label="다음 곡"></button>
+      <progress id="steps" value="0" max="1"></progress>
+      <span id="hint"></span>
+      <button id="finish" aria-label="따라 연주 끝내기">×</button>
+    </div>
+    <div id="stage">
+      <div id="surface" role="group"></div>
+      <div id="range" hidden>
+        <button id="lower" aria-label="한 옥타브 낮게">−</button>
+        <span>옥타브</span>
+        <button id="higher" aria-label="한 옥타브 높게">+</button>
+      </div>
+      <div id="effects" aria-hidden="true"></div>
+      <div id="message" hidden role="status"></div>
+    </div>
+    <nav id="instruments" aria-label="악기 선택"></nav>
+  </main>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
