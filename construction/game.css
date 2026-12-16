@@ -1,0 +1,87 @@
+#stage {
+  --safe: max(12px, env(safe-area-inset-bottom));
+  --shelf: clamp(72px, 13dvh, 115px);
+  background: #a9e5ec;
+  isolation: isolate;
+  user-select: none;
+  touch-action: none;
+  overflow: hidden;
+}
+#stage .land, #stage .yard { position: absolute; left: 0; width: 100%; }
+#stage .land { top: 0; height: 100%; pointer-events: none; }
+#stage .yard {
+  bottom: calc(var(--shelf) + var(--safe));
+  height: calc(100% - var(--shelf) - var(--safe));
+  max-height: 51vw;
+  cursor: grab;
+  overflow: hidden;
+}
+#stage .yard:active { cursor: grabbing; }
+#stage .arrow { animation: guide .9s alternate infinite ease-in-out; }
+#stage:not([data-phase="done"]) + #play-reward { display: none; }
+@keyframes guide { to { transform: translateY(-19px); } }
+#stage .controls {
+  position: absolute;
+  display: flex;
+  bottom: var(--safe);
+  width: 100%;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(10px, 2.2vw, 44px);
+}
+#stage .project {
+  position: relative;
+  background: #fffbef;
+  color: #633914;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.6vw;
+  box-shadow: 0 5px #ae672f, 0 10px 20px #78431540;
+  border-radius: 22px;
+  padding: .6em 1em;
+  font-size: clamp(18px, 2.3vw, 34px);
+}
+#stage .steps { display: flex; gap: .35em; font-size: .76em; }
+#stage .steps span { padding: .45em .64em; color: #916e4c; background: #f8ead6; border-radius: 12px; }
+#stage .steps span.now { color: #542e07; background: #ffc43c; }
+#stage .steps span.complete { color: white; background: #207e67; }
+#operate {
+  display: flex;
+  gap: .35em;
+  justify-content: center;
+  align-items: center;
+  min-width: 7.6em;
+  min-height: 48px;
+  padding: .52em .4em;
+  border-radius: 22px;
+  font-size: clamp(22px, 2.7vw, 38px);
+  color: white;
+  background: linear-gradient(#008e83,#007365);
+  border: 3px solid #f1fff5;
+  box-shadow: 0 6px #00564b, 0 10px 20px #78431540;
+  touch-action: manipulation;
+}
+#operate svg { height: 1em; }
+#operate:active, #operate:disabled { transform: translateY(4px); box-shadow: 0 2px #00564b; }
+@media (orientation: portrait) {
+  #stage .yard { bottom: 21%; }
+  #stage .controls { bottom: max(var(--safe),5%); }
+  #stage .sun { transform: translate(-252px, 84px); }
+}
+@media (min-aspect-ratio: 17/10) {
+  #stage .sun { transform: translate(-8px, 103px); }
+}
+@media (max-width: 620px) {
+  #stage .project { flex-direction: column; padding: .48em; gap: 4px; }
+  #stage .steps span { padding: .3em .44em; }
+  #operate { min-width: 6.8em; font-size: clamp(17px, 5vw, 22px); }
+}
+@media (max-height: 520px) {
+  #stage { --safe: 7px; --shelf: 56px; }
+  #operate, #stage .project { font-size: 18px; padding-block: .32em; border-radius: 16px; }
+  #stage .project { flex-direction: row; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #stage .arrow { animation: none; }
+}

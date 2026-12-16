@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#fff9eb">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>중장비 건설 현장 · 놀이책</title>
+  <link rel="icon" href="../icon.svg">
+  <link rel="preload" href="../music/jua.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../playroom/shell.css">
+  <link rel="stylesheet" href="./game.css">
+</head>
+<body style="--play-accent:#935117">
+  <header class="play-head">
+    <a class="play-home" href="../" aria-label="놀이책으로 돌아가기"><svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v10h-6v-7H9v7H3Z" fill="currentColor"/></svg></a>
+    <h1>중장비 건설 현장</h1>
+    <p id="play-hint" role="status">흙을 나르고 건물을 올려요.</p>
+    <output id="play-score"></output>
+    <button id="play-reset" aria-label="다시 시작" title="다시 시작"><svg viewBox="0 0 24 24"><path d="M3 4v7h7M3 11a9 9 0 1 1 2 7"/></svg></button>
+    <button id="play-sound" aria-label="소리 끄기" title="소리 끄기"><svg viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2z" fill="currentColor"/><path class="waves" d="M16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14"/><path class="quiet" d="m16 9 6 6m0-6-6 6"/></svg></button>
+  </header>
+  <main id="stage" aria-label="중장비 건설 현장"></main>
+  <div id="play-reward" role="status"></div>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
