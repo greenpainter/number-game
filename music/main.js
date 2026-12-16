@@ -39,6 +39,34 @@ function message(text, duration = 1300) {
 const sparkColors = ['#f85846', '#10baa3', '#ffbd18', '#9652e8', '#4290f0'];
 const effects = $('#effects');
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const pendingSparks = [];
+let bounce = false;
+let effectsFrame = null;
+
+// Share one layout read per frame across fingers. A busy frame can drop
+// decorations, never notes. Keep layout reads together before writing SVG.
+function paintFeedback() {
+  effectsFrame = null;
+  const origin = stage.getBoundingClientRect();
+  for (const point of pendingSparks) {
+    if (point.element) {
+      const rect = point.element.getBoundingClientRect();
+      point.x = rect.left + rect.width / 2;
+      point.y = rect.top + rect.height / 2;
+    }
+  }
+  for (const point of pendingSparks) {
+    if (!point.element || point.element.isConnected) spark(point.x - origin.left, point.y - origin.top);
+  }
+  pendingSparks.length = 0;
+  if (bounce) {
+    bounce = false;
+    surface.querySelector('.bear')?.animate([
+      { transform: 'translateY(0)' }, { transform: 'translateY(-9px)' }, { transform: 'translateY(0)' },
+    ], { duration: 185 });
+  }
+}
+
 function spark(x, y) {
   if (reduceMotion.matches || effects.childElementCount >= 30) return;
   const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -62,22 +90,18 @@ function light(element, event) {
   const pressure = (presses.get(element) || 0) + 1;
   presses.set(element, pressure);
   element.classList.add('down');
-  const now = performance.now();
-  if (current === 'drums' && now - lastBounce > 130 && !reduceMotion.matches) {
-    lastBounce = now;
-    surface.querySelector('.bear')?.animate([
-      { transform: 'translateY(0)' }, { transform: 'translateY(-9px)' }, { transform: 'translateY(0)' },
-    ], { duration: 185 });
-  }
-  if (event?.type !== 'pointermove') {
-    const point = event?.type === 'pointerdown' ? { x: event.clientX, y: event.clientY } : null;
-    requestAnimationFrame(() => {
-      if (!element.isConnected) return;
-      const origin = stage.getBoundingClientRect();
-      const rect = point || element.getBoundingClientRect();
-      spark(point ? rect.x-origin.x : rect.left-origin.left+rect.width/2,
-        point ? rect.y-origin.y : rect.top-origin.top+rect.height/2);
-    });
+  if (event?.type !== 'pointermove' && !reduceMotion.matches) {
+    if (current === 'drums' && performance.now() - lastBounce > 185) {
+      lastBounce = performance.now();
+      bounce = true;
+    }
+    if (pendingSparks.length < 4 && effects.childElementCount < 12) {
+      pendingSparks.push(event?.type === 'pointerdown'
+        ? { x: event.clientX, y: event.clientY } : { element });
+    }
+    if ((bounce || pendingSparks.length) && effectsFrame == null) {
+      effectsFrame = requestAnimationFrame(paintFeedback);
+    }
   }
   return () => {
     const remaining = presses.get(element) - 1;
@@ -263,7 +287,7 @@ function panel(show) {
 }
 $('#tempo').onclick = () => panel($('#tempo-panel').hidden);
 document.addEventListener('pointerdown', event => {
-  if (!event.target.closest('#tempo, #tempo-panel')) panel(false);
+  if (!$('#tempo-panel').hidden && !event.target.closest('#tempo, #tempo-panel')) panel(false);
 });
 
 let muted = false;

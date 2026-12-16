@@ -27,6 +27,46 @@ const drumPitch = { kick: 68, snare: 195, tom1: 198, tom2: 148, floor: 110, bong
 const silence = () => {};
 const clamp = value => Math.max(0, Math.min(1, value));
 const semitones = n => 2 ** (n / 12);
+const kickBoost = 1.65;
+
+// The recorded bass drum is mostly at 73 Hz. Lift its beater and upper
+// harmonics once at decode time so it also carries on small tablet speakers.
+function shapeKick(buffer, duration) {
+  const end = Math.min(buffer.length, Math.floor(buffer.sampleRate * duration));
+  const amount = 1 - Math.exp(-2 * Math.PI * 320 / buffer.sampleRate);
+  for (let channel = 0; channel < buffer.numberOfChannels; channel++) {
+    const data = buffer.getChannelData(channel);
+    let low = 0;
+    for (let i = 0; i < end; i++) {
+      low += amount * (data[i] - low);
+      data[i] += 1.5 * (data[i] - low);
+    }
+  }
+}
+
+function prepareBank(instrument, buffer) {
+  const bank = banks[instrument];
+  const { notes, seconds } = bank;
+  const data = buffer.getChannelData(0);
+  // Some decoders preserve the encoder's leading silence.
+  const onset = data.findIndex(x => Math.abs(x) > .015);
+  const offset = Math.max(0, onset / buffer.sampleRate - .001);
+  if (instrument === 'drums') shapeKick(buffer, seconds - .025);
+  // Compute transposition, start and stop points before the first gesture.
+  const zones = new Map();
+  function zone(note, root) {
+    const rate = note === root ? 1 : semitones(note - root);
+    zones.set(note, { rate, start: offset + notes.indexOf(root) * seconds, duration: (seconds - .025) / rate });
+  }
+  if (typeof notes[0] === 'number') {
+    for (let n = 0; n <= 127; n++) {
+      zone(n, notes.reduce((a, b) => Math.abs(n - a) <= Math.abs(n - b) ? a : b));
+    }
+  } else {
+    for (const drum of notes) zone(drum, drum);
+  }
+  return { ...bank, buffer, offset, zones };
+}
 
 function synthesize(voice, instrument, note, noise) {
   const { ctx, now } = voice;
@@ -65,6 +105,7 @@ function synthesize(voice, instrument, note, noise) {
     for (const [ratio, volume, length] of partials[instrument]) tone(hz * ratio, volume, length);
   } else if (drumPitch[note]) {
     tone(drumPitch[note], .8, note === 'snare' ? .25 : .62, note === 'kick' ? 2.8 : 1.25);
+    if (note === 'kick') tone(204, .19, .23, 1.6);
     burst(1400, note === 'snare' ? .75 : .24, note === 'snare' ? .34 : .035);
   } else if (note === 'clap') {
     burst(1000, .55, .045);
@@ -83,41 +124,38 @@ function synthesize(voice, instrument, note, noise) {
   }
 }
 
-function sample(voice, { buffer, offset, notes, seconds }, note) {
-  const pitched = typeof note === 'number';
-  const root = pitched
-    ? notes.reduce((a, b) => Math.abs(note - a) <= Math.abs(note - b) ? a : b)
-    : note;
-  const rate = pitched ? semitones(note - root) : 1;
+function sample(voice, buffer, zone) {
   const source = voice.ctx.createBufferSource();
   source.buffer = buffer;
-  source.playbackRate.value = rate;
+  if (zone.rate !== 1) source.playbackRate.value = zone.rate;
   source.connect(voice.gate);
-  voice.start(source, (seconds - .025) / rate, offset + notes.indexOf(root) * seconds);
+  voice.start(source, zone.duration, zone.start);
 }
 
 // A separate gate per finger means two fingers on one key can lift independently.
 class Voice {
-  constructor(ctx, master, velocity, done) {
+  constructor(ctx, master, gain, voices) {
     this.ctx = ctx;
     this.now = ctx.currentTime;
     this.gate = ctx.createGain();
-    this.gate.gain.value = .22 * clamp(velocity);
+    this.gate.gain.value = gain;
     this.gate.connect(master);
-    this.sources = new Map();
-    this.done = done;
+    this.voices = voices;
+    this.sources = [];
+    this.active = 0;
+    this.ended = () => {
+      if (--this.active === 0) {
+        this.gate.disconnect();
+        this.voices.delete(this);
+      }
+    };
   }
 
   start(source, duration, offset = 0, delay = 0) {
     const end = this.now + delay + duration;
-    this.sources.set(source, end);
-    source.onended = () => {
-      this.sources.delete(source);
-      if (!this.sources.size) {
-        this.gate.disconnect();
-        this.done();
-      }
-    };
+    this.sources.push(source, end);
+    this.active++;
+    source.onended = this.ended;
     source.start(this.now + delay, offset);
     if (isFinite(end)) source.stop(end);
   }
@@ -126,8 +164,8 @@ class Voice {
     this.gate.gain.cancelScheduledValues(start);
     this.gate.gain.setTargetAtTime(0, start, decay);
     const stop = start + 7 * decay;
-    for (const [source, end] of this.sources) {
-      if (stop < end) source.stop(stop);
+    for (let i = 0; i < this.sources.length; i += 2) {
+      if (stop < this.sources[i+1]) this.sources[i].stop(stop);
     }
   }
 }
@@ -191,11 +229,7 @@ export class InstrumentAudio {
       })
       .then(bytes => ctx.decodeAudioData(bytes))
       .then(buffer => {
-        // Some decoders preserve the encoder's leading silence. Correct the
-        // offset once for the whole recording, leaving the first attack intact.
-        const onset = buffer.getChannelData(0).findIndex(x => Math.abs(x) > .015);
-        const offset = Math.max(0, onset / buffer.sampleRate - .001);
-        this.samples.set(instrument, { ...banks[instrument], buffer, offset });
+        this.samples.set(instrument, prepareBank(instrument, buffer));
       })
       .catch(silence) // The synth keeps working and the next visit retries.
       .finally(() => this.pending.delete(instrument));
@@ -211,21 +245,28 @@ export class InstrumentAudio {
       && !(instrument === 'percussion' && note === 'clap')) {
       return silence;
     }
-    this.unlock();
+    if (this.ctx?.state !== 'running') this.unlock();
     if (!this.ctx || this.ctx.state === 'closed' || velocity <= 0) return silence;
     // Bound CPU use on fast strums. Prefer a decaying tail over a held key.
     if (this.voices.size >= 32) {
-      const oldest = [...this.voices].find(v => v.released) || this.voices.values().next().value;
+      let oldest;
+      for (const voice of this.voices) {
+        oldest ??= voice;
+        if (voice.released) { oldest = voice; break; }
+      }
       oldest.fade(this.ctx.currentTime, .002);
       this.voices.delete(oldest);
     }
-    const voice = new Voice(this.ctx, this.master, velocity, () => this.voices.delete(voice));
+    const gain = .22 * clamp(velocity) * (instrument === 'drums' && note === 'kick' ? kickBoost : 1);
+    const voice = new Voice(this.ctx, this.master, gain, this.voices);
     const bank = this.samples.get(instrument);
-    if (bank && (typeof note === 'number' || bank.notes.includes(note))) sample(voice, bank, note);
+    const zone = bank?.zones.get(note);
+    if (zone) sample(voice, bank.buffer, zone);
     else synthesize(voice, instrument, note, this.noise);
     this.voices.add(voice);
     const decay = damping[instrument];
     voice.released = !decay;
+    if (!decay) return silence;
     return () => {
       if (voice.released || !this.voices.has(voice)) return;
       voice.released = true;

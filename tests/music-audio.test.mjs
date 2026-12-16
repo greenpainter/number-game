@@ -28,7 +28,7 @@ class TestContext {
   createBiquadFilter() { return { frequency: param(), connect() {} }; }
   createBuffer(channels, length, sampleRate) {
     const data = new Float32Array(length);
-    return { sampleRate, getChannelData: () => data };
+    return { sampleRate, length, numberOfChannels: channels, getChannelData: () => data };
   }
   async decodeAudioData() {
     const buffer = this.createBuffer(1, 2048, this.sampleRate);
@@ -139,4 +139,23 @@ test('all instruments work without waiting for files and rapid swipes keep a bou
   assert.equal(audio.master.gain.target, 0);
   audio.stopAll();
   assert.ok(held.end < 2.02);
+});
+
+test('kick gains punch on both playback paths without boosting the other drums', async t => {
+  const audio = setup(t);
+  const gain = (note, velocity = 1) => {
+    audio.play('drums', note, velocity);
+    return [...audio.voices].at(-1).gate.gain.value;
+  };
+  const standard = gain('snare');
+  const kick = gain('kick');
+  assert.ok(kick >= standard * 1.5 && kick < standard * 2);
+  await audio.prepare('drums');
+  const bank = audio.samples.get('drums');
+  const attack = bank.buffer.getChannelData(0)[1008];
+  assert.ok(attack > .5, 'lift the attack when decoding');
+  assert.equal(gain('kick'), kick);
+  assert.equal(gain('kick', .5), kick / 2);
+  assert.equal(gain('snare'), standard);
+  assert.equal(bank.buffer.getChannelData(0)[1008], attack, 'never apply the filter again on a strike');
 });

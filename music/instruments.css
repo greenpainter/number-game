@@ -2,7 +2,8 @@
 .drum-art, .bear { transform-origin: center; transform-box: fill-box; pointer-events: none; }
 .hitbox { fill: transparent; }
 .drum .drum-art { transition: transform .09s ease-out; }
-.drum.down .drum-art { transform: translateY(7px) scale(.965); filter: brightness(1.12); transition: none; }
+.drum.down .drum-art { transform: translateY(7px) scale(.965); transition: none; }
+.drum.down .hitbox { fill: #fff2; }
 .drum.crash.down .drum-art, .drum.ride.down .drum-art { transform: rotate(-7deg) scaleY(.89); }
 .drum.target .drum-art { filter: drop-shadow(0 0 7px white) drop-shadow(0 0 12px #ff8400); }
 .drum.target .hitbox { stroke: #fff; stroke-width: 8; stroke-dasharray: 18 7; }
@@ -98,7 +99,6 @@
 }
 .white, .black {
   border-radius: 0 0 .9vw .9vw;
-  transition: box-shadow .07s;
 }
 .white {
   display: flex;

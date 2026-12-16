@@ -9,15 +9,18 @@ function emit(node, type, properties = {}, target = node) {
   return event;
 }
 
-function instrument({ glide = false } = {}) {
+function instrument({ glide = false, overlays = [], nativeTouch = false } = {}) {
   const log = [], gestures = [], captured = new Set();
   const view = new EventTarget();
-  const notes = ['A', 'S', 'D', 'F'].map(name => ({
+  if (nativeTouch) view.CSS = { supports: (k, v) => k === 'touch-action' && v === 'none' };
+  const notes = ['A', 'S', 'D', 'F'].map((name, i) => ({
     dataset: { note: name, code: 'Key' + name },
+    getBoundingClientRect: () => ({ left: i*32, right: (i+1)*32, top: 0, bottom: 100 }),
     closest(selector) { return selector === '[data-note]' ? this : null; },
   }));
   const doc = Object.assign(new EventTarget(), {
     defaultView: view,
+    querySelectorAll: () => overlays,
     elementFromPoint: x => notes[Math.floor(x / 32)] ?? null,
   });
   const surface = Object.assign(new EventTarget(), {
@@ -72,6 +75,49 @@ test('glissando strikes every crossed note once and keeps other fingers independ
     [5, '-A'], [5, '+S', 'pointermove'], [5, '-S'], [5, '+D', 'pointermove'],
     [5, '-D'], [5, '+F', 'pointermove'], [5, '-F'], [6, '-S'],
   ]);
+});
+
+test('twelve fingers share measured key bounds, with no layout reads on contact or repeat moves', () => {
+  const { down, move, notes, doc, view, log, surface } = instrument({ glide: true, nativeTouch: true });
+  let reads = 0;
+  for (const key of notes) {
+    const original = key.getBoundingClientRect;
+    key.getBoundingClientRect = () => { reads++; return original(); };
+  }
+  for (let i = 1; i <= 12; i++) down(i, 4);
+  assert.equal(reads, 0);
+  assert.equal(log.length, 12);
+  assert.equal(emit(surface, 'touchmove').defaultPrevented, false);
+  doc.elementFromPoint = () => assert.fail('no browser hit tests on glides');
+  for (let i = 1; i <= 12; i++) {
+    move(i, 119);
+    move(i, 4);
+  }
+  assert.equal(reads, notes.length);
+  assert.equal(log.filter(([, hit]) => hit.startsWith('+')).length, 12 * 7);
+  emit(view, 'resize');
+  move(1, 10);
+  emit(view, 'scroll');
+  move(2, 10);
+  assert.equal(reads, 3 * notes.length);
+});
+
+test('black keys take priority, controls and gaps are silent and redraw drops old bounds', () => {
+  const overlays = [{ getBoundingClientRect: () => ({ left: 80, right: 99, top: 0, bottom: 100 }) }];
+  const { down, move, notes, log, cleanup } = instrument({ glide: true, overlays });
+  notes[3].getBoundingClientRect = () => ({ left: 22, right: 42, top: 0, bottom: 50 });
+  down(1, 5);
+  move(1, 30);
+  move(1, 30, { clientY: 85 });
+  move(1, 87, { clientY: 85 });
+  move(1, 110, { clientY: 85 });
+  assert.deepEqual(log.map(([, hit]) => hit), ['+A','-A','+F','-F','+A','-A','+S','-S','+D','-D']);
+  cleanup.reset();
+  notes.pop();
+  down(1, 5);
+  move(1, 30);
+  assert.equal(log.length, 11);
+  assert.equal(log.at(-1)[1], '+A');
 });
 
 test('drum slides play only sampled pads, with recovery if pointer capture fails', () => {

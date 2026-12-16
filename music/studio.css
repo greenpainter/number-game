@@ -171,14 +171,13 @@ progress { width: min(19vw, 185px); height: 16px; accent-color: var(--teal); }
   white-space: nowrap;
   pointer-events: none;
 }
-#effects { overflow: hidden; pointer-events: none; }
+#effects { overflow: hidden; pointer-events: none; contain: strict; }
 .spark {
   position: absolute;
   width: clamp(25px, 4vmin, 50px);
   height: clamp(25px, 4vmin, 50px);
   animation: rise .58s ease-out both;
   will-change: transform, opacity;
-  filter: drop-shadow(0 2px 0 #ad502130);
 }
 @keyframes rise {
   from { transform: translate(-50%, -40%) scale(.55); }
