@@ -1,0 +1,175 @@
+#stage {
+  isolation: isolate;
+  overflow: hidden;
+  touch-action: none;
+  background: #96d7c7;
+}
+#stage .wall {
+  position: absolute;
+  inset: 0 0 65%;
+  background:
+    linear-gradient(#ffffff45 3px, transparent 3px) 50% 0 / 6vw 6vw,
+    linear-gradient(90deg,#ffffff45 3px,transparent 3px) 50% 0 / 6vw 6vw,
+    linear-gradient(#86cbbb,#b6f0da);
+}
+#stage .awning {
+  height: min(6vw, 6vh);
+  background: repeating-linear-gradient(90deg,#f76d5a 0 5vw, #ffe6b0 5vw 10vw);
+  mask-image: radial-gradient(ellipse 52% 100% at top, black 98%, transparent 100%);
+  mask-size: 5vw 100%;
+}
+#stage .tools, #stage .window {
+  position: absolute;
+  height: 69%;
+  width: 24%;
+  bottom: 5%;
+}
+#stage .tools { left: 4%; }
+#stage .window { right: 4%; }
+#stage .counter {
+  position: absolute;
+  inset: 34% 0 0;
+  background:
+    repeating-linear-gradient(90deg,#ff8c721f 0 3.5vw, transparent 3.5vw 7vw),
+    repeating-linear-gradient(#ff735c24 0 3.5vw,transparent 3.5vw 7vw),
+    #fff4d4;
+  border-top: 1.5vh solid #bc7441;
+  box-shadow: 0 -6px #edab5f, inset 0 7px 11px #c55a2126;
+}
+#stage .guest {
+  position: absolute;
+  height: 34%;
+  width: 56%;
+  top: 1%;
+  left: 22%;
+  overflow: visible;
+  pointer-events: none;
+}
+#stage .work {
+  position: absolute;
+  width: 92%;
+  height: 45%;
+  left: 4%;
+  top: 36%;
+  overflow: visible;
+  cursor: pointer;
+}
+#stage .work > * { pointer-events: none; }
+#stage:not([data-step="happy"]) + #play-reward { display: none; }
+#stage .steam { animation: steam 1.6s ease-in-out infinite; }
+@keyframes steam {
+  from { opacity: 0; transform: translateY(14px); }
+  50% { opacity: .86; }
+  to { opacity: 0; transform: translateY(-34px); }
+}
+#stage .order-bar {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3vw;
+  bottom: 2.2%;
+  width: 100%;
+  height: 15%;
+}
+#stage .menu, #stage .go, #stage .menu button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#stage .menu {
+  gap: .65vw;
+  height: 100%;
+  width: min(57%, 680px);
+}
+#stage .menu button {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  height: 100%;
+  border-radius: clamp(14px,2.3vw,28px);
+  color: #773f28;
+  border: 2px solid #e8c593;
+  background: #fffaf0;
+  box-shadow: 0 4px 0 #dc9567, 0 6px 14px #ad4e1d22;
+  font-size: clamp(15px,1.65vw,28px);
+  white-space: nowrap;
+}
+#stage .menu button svg { width: 68%; height: 65%; }
+#stage .menu button[aria-pressed=true] {
+  background: linear-gradient(#fff299,#ffcc4f);
+  border-color: #f2a122;
+  color: #6b370c;
+}
+#stage .menu button.served::after {
+  content: "✓";
+  position: absolute;
+  top: .16em;
+  right: .28em;
+  color: white;
+  background: #209958;
+  border: 2px solid white;
+  border-radius: 50%;
+  width: 1.5em;
+  height: 1.5em;
+  font: bold .85em/1.45 Arial, sans-serif;
+}
+#stage .go { flex-direction: column; gap: .9vh; width: min(23%,305px); height: 100%; }
+#stage .meter {
+  width: 94%;
+  border-radius: 99px;
+  height: 15%;
+  min-height: 8px;
+  background: linear-gradient(to right,#28ae7c var(--done),#e0c4a2 var(--done));
+  box-shadow: 0 0 0 3px #fff7df;
+}
+#action {
+  width: 100%;
+  height: 69%;
+  background: linear-gradient(#fa655a,#de393a);
+  color: #fff;
+  border-radius: clamp(14px,2.3vw,28px);
+  border: 3px solid #ffefcb;
+  box-shadow: 0 5px #9d3431, 0 9px 14px #ba502e29;
+  font-size: clamp(18px,2.4vw,38px);
+  min-height: 44px;
+}
+#action:active, #action:disabled, #stage .menu button:active { transform: translateY(3px); }
+#stage .flip-arrow { animation: float-arrow .6s infinite alternate; }
+#stage .cut { animation: cut .26s ease-out; }
+#cakes, #plate { transform-box: fill-box; transform-origin: center; }
+#cakes.toss { animation: toss .54s ease-in-out; }
+#stage .baking { animation: bake .83s ease-in-out; }
+#stage .flames { animation: heat .22s ease-in-out infinite alternate; }
+#stage[data-step=happy] .guest { animation: happy .63s ease-in-out; }
+#stage[data-step=serve] #plate { animation: plate .33s ease-out; }
+@keyframes toss { 49% {transform: translateY(-144px) rotateX(100deg) rotate(-6deg);} 100% {transform: rotateX(360deg);} }
+@keyframes heat { to { transform: scale(.98,1.16); } }
+@keyframes bake { 45% { transform: scale(.83); filter: brightness(1.25) saturate(1.7); } }
+@keyframes cut { 0% {transform: scale(.76);} 70% {transform: scale(1.06);} }
+@keyframes float-arrow { to {transform: translateY(-20px);} }
+@keyframes happy { 30%,72% { transform: translateY(-4%) rotate(3deg); } 51% {transform: rotate(-3deg);} }
+@keyframes plate { from {opacity:.1; transform: scale(.82);} }
+@media (orientation:portrait) {
+  #stage .guest { left: 15%; width: 70%; top: auto; bottom: 64%; height: 31%; }
+  #stage .tools, #stage .window { width: 19%; bottom: 19%; }
+  #stage .tools { left: 1%; }
+  #stage .window { right: 1%; }
+  #stage .work { width: 98%; left: 1%; }
+  #stage .order-bar { bottom: 5%; gap: 2vw; height: 12%; }
+  #stage .menu { width: 65%; }
+  #stage .go { width: 29%; }
+  #stage .menu button { font-size: clamp(12px,2.75vw,22px); }
+  #action { font-size: clamp(15px,3.75vw,29px); }
+}
+@media (max-height: 510px) and (orientation:landscape) {
+  #stage .order-bar { height: 15%; bottom: 2%; }
+  #stage .menu button { flex-direction: row; font-size: 14px; }
+  #stage .menu button svg { width: 36%; height: 91%; }
+  #stage .go { gap: 4px; }
+  #action { min-height: 32px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #stage * { animation: none !important; transition: none !important; }
+}
