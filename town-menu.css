@@ -1,4 +1,20 @@
-.town-menu-link {
+a.home-button {
+  text-decoration: none;
+  pointer-events: auto;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+a.home-button:focus-visible {
+  outline: 3px solid #077594;
+  outline-offset: 5px;
+}
+
+a.home-button:active {
+  transform: translateY(2px);
+}
+
+.town-reset-button {
   display: inline-flex;
   min-height: 44px;
   padding: 0 13px;
@@ -11,21 +27,20 @@
   font-size: 14px;
   font-weight: 800;
   white-space: nowrap;
-  text-decoration: none;
   pointer-events: auto;
   touch-action: manipulation;
 }
 
-.town-menu-link svg {
+.town-reset-button svg {
   width: 17px;
   height: 17px;
 }
 
-.town-menu-link:hover {
+.town-reset-button:hover {
   background: #fff;
 }
 
-.town-menu-link:focus-visible {
+.town-reset-button:focus-visible {
   outline: 3px solid #077594;
   outline-offset: 3px;
 }

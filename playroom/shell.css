@@ -86,6 +86,14 @@ button:disabled { cursor: default; }
 }
 #play-sound[aria-pressed="true"] .waves, #play-sound[aria-pressed="false"] .quiet { display: none; }
 #stage { position: relative; flex: 1; min-height: 0; overflow: hidden; isolation: isolate; touch-action: none; }
+#stage * {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+}
+#stage button, #stage svg, #stage canvas { touch-action: none; }
+#stage input[type="range"] { touch-action: pan-x; }
 #play-reward {
   position: fixed;
   inset: 0;

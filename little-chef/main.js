@@ -1,4 +1,4 @@
-import { stage, hint, score, sound, celebrate, onReset } from '../playroom/shell.js';
+import { stage, hint, score, sound, celebrate, onReset, isPrimaryPress, capturePointer } from '../playroom/shell.js';
 import { recipes, order, changeMeal, chop, cook, serve, nextGuest, servedCount, touches } from './recipe.js';
 import { defs, thumbnail, dish, board, produce, toppingBoard, stove, use } from './food.js';
 import { room, customer } from './kitchen.js';
@@ -170,7 +170,8 @@ function swipe(from,to) {
 }
 
 stage.addEventListener('pointerdown', event => {
-  if (locked || drag || event.button !== 0 || event.target.closest('.order-bar')) return;
+  if (locked || drag || !isPrimaryPress(event) || event.target.closest('.order-bar')) return;
+  event.preventDefault();
   const start = point(event);
   if (state.step==='happy') return actionStep();
   const step = state.step;
@@ -178,7 +179,7 @@ stage.addEventListener('pointerdown', event => {
   if (start.y < -8 || start.y > 420) return;
   if (step==='bake') return bake();
   drag = { id:event.pointerId, start, last:start, distance:0, step };
-  stage.setPointerCapture(event.pointerId);
+  capturePointer(stage, event.pointerId);
   if (step==='slice') swipe(start,start);
   if (step==='toppings') {
     drag.item = stations.find(i=>Math.abs(start.y-(67+i*124))<66 && start.x<320 && !state.topping.includes(i));
@@ -187,7 +188,7 @@ stage.addEventListener('pointerdown', event => {
   }
 });
 
-stage.addEventListener('pointermove', event => {
+window.addEventListener('pointermove', event => {
   if (event.pointerId !== drag?.id || locked) return;
   const pos = point(event);
   const {start,last} = drag;
@@ -239,7 +240,9 @@ function release(event) {
       break;
   }
 }
-for (const type of ['pointerup','pointercancel','lostpointercapture']) stage.addEventListener(type,release);
+window.addEventListener('pointerup', release);
+window.addEventListener('pointercancel', release);
+window.addEventListener('blur', () => { if (drag) release({ pointerId: drag.id, type: 'pointercancel' }); });
 
 function reset() {
   clearTimeout(timer);

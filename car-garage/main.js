@@ -1,4 +1,4 @@
-import { stage, hint, score, sound, celebrate, onReset } from '../playroom/shell.js';
+import { stage, hint, score, sound, celebrate, onReset, isPrimaryPress, capturePointer } from '../playroom/shell.js';
 import { vehicles, colors, tireNames, sections, arrive, repair, wash, paint, depart } from './workshop.js';
 import { definitions, chassis, wheel, mud } from './cars.js';
 
@@ -160,20 +160,22 @@ function trace(e) {
 }
 
 stage.addEventListener('pointerdown', e=>{
-  if (e.button!==0 || drag) return;
+  if (!isPrimaryPress(e) || drag) return;
   const item=e.target.closest('[data-rim]');
   if (item) {
+    e.preventDefault();
     rim=Number(item.dataset.rim);
     select('rim',rim);
     sound('tap');
     drag={x:e.clientX,y:e.clientY,id:e.pointerId,item};
-    item.setPointerCapture(e.pointerId);
+    capturePointer(item, e.pointerId);
   } else if(e.target.closest('.car') && ['wash','paint'].includes(job.phase)) {
-    $('.car').setPointerCapture(e.pointerId);
+    e.preventDefault();
+    capturePointer($('.car'), e.pointerId);
     trace(e);
   }
 });
-stage.addEventListener('pointermove',e=>{
+window.addEventListener('pointermove',e=>{
   if(strokes.has(e.pointerId)) trace(e);
   if (drag?.id!==e.pointerId) return;
   const x=e.clientX-drag.x, y=e.clientY-drag.y;
@@ -193,6 +195,11 @@ function release(e) {
   if (Math.hypot(x-[224,768][i],y-355)<165 && job.wheels[i].bolts===0) fix(i,true);
   else {sound('oops');hint('볼트를 풀고 바퀴를 끼워요');}
 }
-for(const type of ['pointerup','pointercancel','lostpointercapture']) stage.addEventListener(type,release);
+window.addEventListener('pointerup', release);
+window.addEventListener('pointercancel', release);
+window.addEventListener('blur', () => {
+  strokes.clear();
+  if (drag) release({ pointerId: drag.id, type: 'pointercancel' });
+});
 onReset(()=>start(job.model));
 start(0);

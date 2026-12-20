@@ -209,3 +209,59 @@ export const SPEAKER_WAVE_SVG = `<svg class="bubble-speaker" viewBox="0 0 40 40"
   <path class="wave wave-1" d="M27 14 A8 8 0 0 1 27 26" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
   <path class="wave wave-2" d="M31.5 10 A14 14 0 0 1 31.5 30" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
 </svg>`;
+
+const TREAT_ART = {
+  apple: `
+    <path d="M40 22 Q41 11 49 9" fill="none" stroke="#7d4a26" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M43 16 Q58 8 60 22 Q48 26 43 16 Z" fill="#52b85e" stroke="#2c7f3b" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M40 24 C23 19 12 34 15 51 C18 67 31 73 40 69 C49 73 62 67 65 51 C68 34 57 19 40 24 Z" fill="#f04a47" stroke="#ab2727" stroke-width="3.5"/>
+    <ellipse cx="28" cy="39" rx="5.5" ry="9" transform="rotate(-18 28 39)" fill="#ff9e96" opacity="0.72"/>`,
+  strawberry: `
+    <path d="M40 20 C24 20 15 32 18 46 C22 61 32 71 40 72 C48 71 58 61 62 46 C65 32 56 20 40 20 Z" fill="#f3445f" stroke="#a62039" stroke-width="3.5"/>
+    <path d="M24 23 Q32 12 40 18 Q48 12 56 23 Q48 28 40 24 Q32 28 24 23 Z" fill="#4cb963" stroke="#287a3b" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M40 16 V10" stroke="#287a3b" stroke-width="4" stroke-linecap="round"/>
+    <g fill="#ffe37a">
+      <ellipse cx="29" cy="37" rx="2.2" ry="3.2"/>
+      <ellipse cx="40" cy="34" rx="2.2" ry="3.2"/>
+      <ellipse cx="51" cy="37" rx="2.2" ry="3.2"/>
+      <ellipse cx="33" cy="49" rx="2.2" ry="3.2"/>
+      <ellipse cx="47" cy="49" rx="2.2" ry="3.2"/>
+      <ellipse cx="40" cy="60" rx="2.2" ry="3.2"/>
+    </g>`,
+  orange: `
+    <circle cx="40" cy="46" r="24" fill="#ff9a2e" stroke="#c86411" stroke-width="3.5"/>
+    <path d="M40 22 Q42 13 48 10" fill="none" stroke="#6f4421" stroke-width="4" stroke-linecap="round"/>
+    <path d="M41 18 Q56 12 58 24 Q46 27 41 18 Z" fill="#52b85e" stroke="#2c7f3b" stroke-width="2.8" stroke-linejoin="round"/>
+    <ellipse cx="30" cy="38" rx="5.5" ry="8.5" transform="rotate(-24 30 38)" fill="#ffd485" opacity="0.72"/>
+    <circle cx="51" cy="54" r="2" fill="#dc7417"/>
+    <circle cx="45" cy="59" r="1.8" fill="#dc7417"/>`,
+  donut: `
+    <circle cx="40" cy="42" r="25" fill="#e9ad66" stroke="#a6692d" stroke-width="3.5"/>
+    <path d="M16 40 C16 24 27 17 40 17 C53 17 64 24 64 40 C64 46 58 49 54 46 C50 43 46 49 40 48 C34 49 30 43 26 46 C22 49 16 46 16 40 Z" fill="#ff79a8" stroke="#c94677" stroke-width="3"/>
+    <circle cx="40" cy="42" r="8.5" fill="#fff8ea" stroke="#a6692d" stroke-width="3"/>
+    <g stroke-width="3.2" stroke-linecap="round">
+      <path d="M27 28 L31 26" stroke="#ffe14d"/>
+      <path d="M47 25 L52 28" stroke="#5ad2f4"/>
+      <path d="M55 37 L58 40" stroke="#7de27b"/>
+      <path d="M23 38 L26 41" stroke="#fff6b3"/>
+      <path d="M38 22 L42 22" stroke="#ffffff"/>
+    </g>`,
+  cupcake: `
+    <path d="M20 46 L26 70 Q40 74 54 70 L60 46 Z" fill="#f3a65b" stroke="#ab6426" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M31 48 L33 69 M40 48 V70 M49 48 L47 69" stroke="#cf7f38" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M16 46 C15 35 24 29 31 30 C32 22 48 22 49 30 C56 29 65 35 64 46 Z" fill="#fff2f6" stroke="#d87f9f" stroke-width="3.2" stroke-linejoin="round"/>
+    <path d="M24 37 Q40 42 56 37" fill="none" stroke="#f6b2ca" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="40" cy="21" r="6.5" fill="#ee3e54" stroke="#a11e32" stroke-width="2.6"/>
+    <path d="M40 15 Q44 9 49 10" fill="none" stroke="#6f4421" stroke-width="2.6" stroke-linecap="round"/>`,
+  candy: `
+    <path d="M40 52 V73" stroke="#fffdf8" stroke-width="6.5" stroke-linecap="round"/>
+    <path d="M40 52 V73" stroke="#d7b999" stroke-width="2.2" stroke-linecap="round"/>
+    <circle cx="40" cy="34" r="22" fill="#ff7096" stroke="#be365e" stroke-width="3.5"/>
+    <path d="M40 34 m0 -14 a14 14 0 1 1 -12 7 a10 10 0 1 1 8 15 a6 6 0 1 1 -4 -10" fill="none" stroke="#fff8de" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="32" cy="24" r="3" fill="#ffffff" opacity="0.8"/>`,
+};
+
+export function renderTreatSvg(goodId) {
+  const art = TREAT_ART[goodId] || TREAT_ART.apple;
+  return `<svg class="treat-svg" viewBox="0 0 80 80" aria-hidden="true">${art}</svg>`;
+}

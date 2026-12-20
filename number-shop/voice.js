@@ -242,6 +242,19 @@ export class ShopSound {
     this._tone(520, 680, 0.08, 0, 'triangle', 0.6);
   }
 
+  playCountNote(step = 1) {
+    this.unlock();
+    const scale = [523.25, 587.33, 659.25, 698.46, 783.99, 880.0, 987.77, 1046.5, 1174.66, 1318.51];
+    const hz = scale[Math.max(0, Math.min(scale.length - 1, step - 1))];
+    this._tone(hz, hz, 0.22, 0, 'triangle', 0.72);
+    this._tone(hz * 2, hz * 2, 0.12, 0.015, 'sine', 0.22);
+  }
+
+  playUnpick() {
+    this.unlock();
+    this._tone(460, 310, 0.11, 0, 'triangle', 0.48);
+  }
+
   playOops() {
     this.unlock();
     this._tone(340, 240, 0.16, 0, 'triangle', 0.55);

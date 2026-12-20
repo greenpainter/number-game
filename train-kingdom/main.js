@@ -1,4 +1,4 @@
-import { stage, hint, score, sound, celebrate, onReset } from '../playroom/shell.js';
+import { stage, hint, score, sound, celebrate, onReset, isPrimaryPress, capturePointer } from '../playroom/shell.js';
 import { maps, mapAt, passengers, ready, connect, suggestedRoute } from './rail.js';
 
 stage.innerHTML = `
@@ -248,14 +248,18 @@ function touch(event) {
   if (cell) edit(Number(cell.dataset.cell));
 }
 board.onpointerdown = e => {
-  if (held != null || state !== 'build') return;
+  if (!isPrimaryPress(e) || held != null || state !== 'build') return;
+  e.preventDefault();
   held = e.pointerId;
-  board.setPointerCapture(held);
+  capturePointer(board, held);
   lastCell = null;
   touch(e);
 };
-board.onpointermove = e => { if (e.pointerId === held) touch(e); };
-board.onlostpointercapture = board.onpointerup = board.onpointercancel = e => { if (e.pointerId === held) held = null; };
+window.addEventListener('pointermove', e => { if (e.pointerId === held) touch(e); });
+function releaseBoard(e) { if (e.pointerId === held) held = null; }
+window.addEventListener('pointerup', releaseBoard);
+window.addEventListener('pointercancel', releaseBoard);
+window.addEventListener('blur', () => { held = null; });
 board.onkeydown = e => {
   if (['Enter',' '].includes(e.key) && e.target.dataset.cell) {
     e.preventDefault();

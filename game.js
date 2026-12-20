@@ -366,7 +366,7 @@ async function init(){
 }
 $('exit').addEventListener('click',exitTruck);
 $('siren-toggle').addEventListener('click',()=>{if(!state.ready)return;if(state.sound)unlockAudio();state.toggleSiren();updateSound()});
-$('home').addEventListener('click',reset);
+$('reset').addEventListener('click',reset);
 const cityAtlas=createCityMap({dialog:$('city-map'),art:$('city-map-art'),list:$('destinations'),onStation:rideMapMetro,onTravel(place){
   $('city-map').close();
   if(state.drivingTrain||state.drivingPlane){state.cityNotice('도착해서 내린 뒤 목적지를 골라 주세요');return}

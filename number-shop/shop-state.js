@@ -1,4 +1,4 @@
-import { CUSTOMER_IDS, getGroup, getMode } from './catalog.js';
+import { COUNTING_GOODS, CUSTOMER_IDS, getGroup, getMode } from './catalog.js';
 
 export function shuffleItems(items, previousId = null, random = Math.random) {
   const deck = [...items];
@@ -13,10 +13,12 @@ export function shuffleItems(items, previousId = null, random = Math.random) {
   return deck;
 }
 
-function pickNextCustomer(previousCustomer, random = Math.random) {
-  const choices = CUSTOMER_IDS.filter(id => id !== previousCustomer);
-  return choices[Math.floor(random() * choices.length)] || CUSTOMER_IDS[0];
+function pickNextFrom(list, previousValue, random = Math.random) {
+  const choices = list.filter(item => item !== previousValue);
+  return choices[Math.floor(random() * choices.length)] || list[0];
 }
+
+const GOOD_IDS = COUNTING_GOODS.map(good => good.id);
 
 export function createShopState({
   modeId = 'number',
@@ -35,8 +37,10 @@ export function createShopState({
     deck,
     deckIndex: 0,
     target: deck[0],
-    customerId: pickNextCustomer(null, random),
+    customerId: pickNextFrom(CUSTOMER_IDS, null, random),
     customerMood: 'asking', // 'asking' | 'happy' | 'oops'
+    goodId: pickNextFrom(GOOD_IDS, null, random),
+    countedSlots: [], // indices of tray treats tapped by the child while counting "하나, 둘, 셋~"
     servedCount: 0,
     roundCleared: 0,
     wrongAttempts: 0,
@@ -128,6 +132,44 @@ export function pickItem(state, itemId) {
   };
 }
 
+export function tapCountTreat(state, slotIndex) {
+  const mode = getMode(state.modeId);
+  if (!state.opened || state.phase !== 'asking' || mode.kind !== 'count') {
+    return { state, action: 'ignored', count: state.countedSlots.length };
+  }
+  const totalTreats = state.target?.count || 0;
+  if (!Number.isInteger(slotIndex) || slotIndex < 0 || slotIndex >= totalTreats) {
+    return { state, action: 'ignored', count: state.countedSlots.length };
+  }
+  const existingPos = state.countedSlots.indexOf(slotIndex);
+  if (existingPos !== -1) {
+    // Re-tapping an already counted treat re-announces its count number
+    return {
+      state,
+      action: 'recount',
+      count: existingPos + 1,
+    };
+  }
+  const countedSlots = [...state.countedSlots, slotIndex];
+  return {
+    action: 'counted',
+    count: countedSlots.length,
+    state: {
+      ...state,
+      countedSlots,
+      customerMood: 'asking',
+    },
+  };
+}
+
+export function resetCountedTreats(state) {
+  if (!state.countedSlots.length || state.phase !== 'asking') return state;
+  return {
+    ...state,
+    countedSlots: [],
+  };
+}
+
 export function clearOopsMood(state) {
   if (state.phase !== 'asking' || state.customerMood !== 'oops') return state;
   return {
@@ -159,8 +201,10 @@ export function nextCustomer(state, random = Math.random) {
     deck: nextDeck,
     deckIndex: nextIndex,
     target: nextDeck[nextIndex],
-    customerId: pickNextCustomer(state.customerId, random),
+    customerId: pickNextFrom(CUSTOMER_IDS, state.customerId, random),
     customerMood: 'asking',
+    goodId: pickNextFrom(GOOD_IDS, state.goodId, random),
+    countedSlots: [],
     wrongAttempts: 0,
     hintVisible: false,
     lastPickedId: null,

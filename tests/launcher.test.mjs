@@ -26,7 +26,7 @@ test('the game cards open their own pages and each game links back to the launch
   const choices = [...launcher.matchAll(/<a class="game-choice [^"]+" href="([^"]+)"/g)]
     .map(([, href]) => new URL(href, deployedRoot).href);
   const games = [
-    { path: 'town.html', entry: './game.js', backClass: 'town-menu-link' },
+    { path: 'town.html', entry: './game.js', backClass: 'home-button' },
     { path: 'words.html', entry: './word-game.js', backClass: 'back-link' },
     { path: 'doll-park/', entry: './main.js', backClass: 'park-home' },
     { path: 'acorn-farm/', entry: './main.js', backClass: 'farm-home' },
@@ -52,4 +52,7 @@ test('the game cards open their own pages and each game links back to the launch
     const [, href] = backLink[0].match(/\bhref="([^"]+)"/);
     assert.equal(new URL(href, gameUrl).href, deployedRoot.href);
   }
+
+  const townPage = readPage(new URL('town.html', deployedRoot));
+  assert.match(townPage, /<button[^>]*id="reset"[^>]*>.*초기화.*<\/button>/);
 });

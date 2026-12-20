@@ -1,4 +1,4 @@
-import { stage, hint, score, sound, celebrate, onReset } from '../playroom/shell.js';
+import { stage, hint, score, sound, celebrate, onReset, isPrimaryPress, capturePointer } from '../playroom/shell.js';
 import { projects, newSite, advance, nearTarget, destination, reach } from './site.js';
 import { defs, landscape, digger, truck, crane, tower } from './art.js';
 
@@ -215,14 +215,15 @@ function pointer(event) {
 }
 
 stage.addEventListener('pointerdown', event => {
-  if (busy || drag || event.button !== 0 || event.target.closest('.controls') || site.phase === 'done') return;
+  if (busy || drag || !isPrimaryPress(event) || event.target.closest('.controls') || site.phase === 'done') return;
+  event.preventDefault();
   const point = pointer(event);
   drag = { id:event.pointerId, start:point, moved:false, original:position };
-  stage.setPointerCapture(event.pointerId);
+  capturePointer(stage, event.pointerId);
   sound('tap');
 });
 
-stage.addEventListener('pointermove', event => {
+window.addEventListener('pointermove', event => {
   if (event.pointerId !== drag?.id) return;
   const {x,y} = pointer(event);
   const dx = x - drag.start.x, dy = y - drag.start.y;
@@ -263,7 +264,9 @@ function endDrag(event) {
     $('#operate').animate?.([{transform:'scale(1)'},{transform:'scale(1.08)'},{transform:'scale(1)'}],300);
   }
 }
-for (const type of ['pointerup','pointercancel','lostpointercapture']) stage.addEventListener(type,endDrag);
+window.addEventListener('pointerup', endDrag);
+window.addEventListener('pointercancel', endDrag);
+window.addEventListener('blur', () => { if (drag) endDrag({ pointerId: drag.id, type: 'pointercancel' }); });
 
 function reset() {
   cancelAnimationFrame(frame);

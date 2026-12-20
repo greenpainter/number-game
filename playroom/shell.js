@@ -43,12 +43,33 @@ function unlock() {
   }
   if (context.state !== 'running') context.resume().catch(() => {});
 }
+export function isPrimaryPress(event) {
+  return event.pointerType === 'mouse' ? event.button === 0 : event.button <= 0;
+}
+export function capturePointer(element, pointerId) {
+  try {
+    element?.setPointerCapture?.(pointerId);
+  } catch {
+    // iPad WebKit can reject capture on Apple Pencil; window listeners keep tracking.
+  }
+}
 document.addEventListener('pointerdown', unlock, true);
 document.addEventListener('touchend', unlock, { capture: true, passive: true });
 document.addEventListener('keydown', unlock, true);
 stage.addEventListener('contextmenu', e => e.preventDefault());
 stage.addEventListener('dragstart', e => e.preventDefault());
+stage.addEventListener('selectstart', e => e.preventDefault());
 stage.addEventListener('gesturestart', e => e.preventDefault());
+stage.addEventListener('gesturechange', e => e.preventDefault());
+stage.addEventListener('touchmove', event => {
+  if (!event.target?.closest?.('input,textarea,select')) event.preventDefault();
+}, { passive: false });
+stage.addEventListener('touchstart', event => {
+  const stylus = Array.from(event.changedTouches || []).some(t => t.touchType === 'stylus');
+  if (stylus && !event.target?.closest?.('button,a,input,textarea,select')) {
+    event.preventDefault();
+  }
+}, { passive: false });
 
 function tone(hz, end, length, delay = 0, type = 'sine', strength = 1) {
   const osc = context.createOscillator();

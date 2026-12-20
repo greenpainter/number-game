@@ -1,4 +1,4 @@
-import { stage, hint, score, sound, celebrate, onReset } from '../playroom/shell.js';
+import { stage, hint, score, sound, celebrate, onReset, isPrimaryPress, capturePointer } from '../playroom/shell.js';
 import { colors, shapes, columns, rows, designs, starter, block, size, covers, fits, matches, restore, snap } from './blocks.js';
 import { releaseMagnets } from './tumble.js';
 import { drawTile } from './tiles.js';
@@ -184,9 +184,10 @@ function locate(e) {
   return { x:(e.clientX-rect.left-left)/unit, y:(floor-(e.clientY-rect.top))/unit };
 }
 function press(e) {
-  if (drag || e.button!==0) return;
+  if (drag || !isPrimaryPress(e)) return;
   const piece = e.target.closest('[data-kind]');
   if (!piece && e.target!==table) return;
+  e.preventDefault();
   const {x,y} = locate(e);
   if (simulation) {
     if (!piece) {
@@ -209,7 +210,7 @@ function press(e) {
   }
   const tile = index<0 ? block([selected,tint,0,0]) : board[index];
   drag = {id:e.pointerId, palette:!!piece, tile,index,x,y, startX:x,startY:y};
-  stage.setPointerCapture(e.pointerId);
+  capturePointer(stage, e.pointerId);
 }
 function move(e) {
   if (drag?.id !== e.pointerId) return;
@@ -251,10 +252,10 @@ function cancel(e) {
   if (drag?.id === e.pointerId) { drag=null; draw(); }
 }
 stage.addEventListener('pointerdown',press);
-stage.addEventListener('pointermove',move);
-stage.addEventListener('pointerup',release);
-stage.addEventListener('pointercancel',cancel);
-stage.addEventListener('lostpointercapture',cancel);
+window.addEventListener('pointermove',move);
+window.addEventListener('pointerup',release);
+window.addEventListener('pointercancel',cancel);
+window.addEventListener('blur', () => { if (drag) { drag = null; draw(); } });
 
 function animate() {
   if (frame != null) return;

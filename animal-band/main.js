@@ -1,4 +1,4 @@
-import { stage, hint, score, celebrate, onReset, onMute } from '../playroom/shell.js';
+import { stage, hint, score, celebrate, onReset, onMute, isPrimaryPress } from '../playroom/shell.js';
 import { members, songs, tempo } from './score.js';
 import { Orchestra } from './orchestra.js';
 
@@ -83,7 +83,7 @@ buttons.forEach((button,id) => {
     update();
   };
   button.onpointerdown = e => {
-    if (e.button === 0) { e.preventDefault(); toggle(); }
+    if (isPrimaryPress(e)) { e.preventDefault(); toggle(); }
   };
   button.onclick = e => { if (!e.detail) toggle(); };
 });

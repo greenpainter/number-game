@@ -1,13 +1,16 @@
-import { stage, hint, score, onReset, onMute } from '../playroom/shell.js';
+import { stage, hint, score, onReset, onMute, isPrimaryPress } from '../playroom/shell.js';
 import {
   CUSTOMER_NAMES,
   MODE_ORDER,
   SHOP_MODES,
   correctSpeech,
+  getCountingGood,
   getGroup,
   getMode,
+  nativeCountWord,
   orderCaption,
   orderSpeech,
+  withSubjectParticle,
   wrongSpeech,
 } from './catalog.js';
 import {
@@ -17,8 +20,10 @@ import {
   openShop,
   pickItem,
   requestHint,
+  resetCountedTreats,
   selectGroup,
   selectMode,
+  tapCountTreat,
 } from './shop-state.js';
 import { ShopSound, ShopVoice } from './voice.js';
 import { FireworksCanvas } from './fireworks.js';
@@ -27,6 +32,7 @@ import {
   SHOP_WINDOW_SVG,
   SPEAKER_WAVE_SVG,
   renderCustomerSvg,
+  renderTreatSvg,
 } from './shop-art.js';
 
 function initialModeFromUrl() {
@@ -65,6 +71,13 @@ stage.innerHTML = `
   </section>
   <div class="counter-ledge" aria-hidden="true"></div>
   <section class="stall-area" aria-label="상점 가판대">
+    <div class="counting-tray" hidden aria-label="개수 세기 쟁반">
+      <div class="tray-head">
+        <span class="tray-prompt"></span>
+        <button class="tray-reset" type="button" hidden>다시 세기</button>
+      </div>
+      <div class="tray-items" role="group" aria-label="물건 눌러서 세기"></div>
+    </div>
     <div class="stall-frame">
       <div class="stall-grid" role="group" aria-label="가판 물건 고르기"></div>
     </div>
@@ -79,7 +92,7 @@ stage.innerHTML = `
       <div class="welcome-mascot" aria-hidden="true">${renderCustomerSvg('rabbit', 'happy', '1')}</div>
       <span class="welcome-sign">OPEN · 꼬마 상점</span>
       <h2>어서 오세요!</h2>
-      <p>손님이 음성으로 주문하면 가판에서 찾아 눌러 주세요.<br>맞추면 예쁜 폭죽이 팡팡 터져요!</p>
+      <p>손님 목소리를 듣고 가판에서 찾아 눌러 주세요.<br>맞추면 예쁜 폭죽이 팡팡 터져요!</p>
       <div class="welcome-modes" role="group" aria-label="처음 상점 고르기"></div>
       <button class="open-shop-btn" type="button">가게 문 열기!</button>
     </div>
@@ -92,6 +105,10 @@ const groupTabsEl = $('.group-tabs');
 const customerBtn = $('.customer-button');
 const speechBubble = $('.speech-bubble');
 const hintBtn = $('.hint-btn');
+const countingTrayEl = $('.counting-tray');
+const trayPromptEl = $('.tray-prompt');
+const trayResetBtn = $('.tray-reset');
+const trayItemsEl = $('.tray-items');
 const stallGrid = $('.stall-grid');
 const fireworksEl = $('.fireworks-canvas');
 const bannerEl = $('.celebrate-banner');
@@ -110,6 +127,7 @@ let oopsTimer = 0;
 let wrongTileTimer = 0;
 let lastRenderedOrderSerial = 0;
 let lastRenderedGroupKey = '';
+let lastRenderedTrayKey = '';
 let canSkipCelebration = false;
 let skipTimer = 0;
 
@@ -168,6 +186,70 @@ function renderWelcomeModes() {
   }).join('');
 }
 
+function renderCountingTray(bouncedSlot = -1) {
+  const mode = getMode(state.modeId);
+  const isCounting = mode.kind === 'count';
+  countingTrayEl.hidden = !isCounting;
+  if (!isCounting) {
+    lastRenderedTrayKey = '';
+    return;
+  }
+
+  const good = getCountingGood(state.goodId);
+  const total = state.target.count;
+  const trayKey = `${state.orderSerial}:${state.goodId}:${total}`;
+  if (lastRenderedTrayKey !== trayKey) {
+    lastRenderedTrayKey = trayKey;
+    trayItemsEl.dataset.total = String(total);
+    trayItemsEl.innerHTML = Array.from({ length: total }, (_, idx) => `
+      <button class="treat-btn" type="button" data-slot="${idx}" aria-label="${good.name} ${idx + 1}">
+        ${renderTreatSvg(good.id)}
+      </button>
+    `).join('');
+  }
+
+  const countedCount = state.countedSlots.length;
+  trayResetBtn.hidden = countedCount === 0 || state.phase !== 'asking';
+
+  if (state.phase === 'celebrating') {
+    trayPromptEl.textContent = `${good.name} ${state.target.phrase}(${total}) 맞췄어요!`;
+  } else if (countedCount > 0) {
+    const spokenTrail = state.countedSlots
+      .map((_, i) => nativeCountWord(i + 1))
+      .join(', ');
+    trayPromptEl.textContent = `${spokenTrail}! (${countedCount}개)`;
+  } else {
+    trayPromptEl.textContent = `${good.name}를 하나씩 눌러 세어 보고 아래 숫자를 골라요!`;
+  }
+
+  for (const btn of trayItemsEl.querySelectorAll('.treat-btn')) {
+    const slot = Number(btn.dataset.slot);
+    const countedIndex = state.countedSlots.indexOf(slot);
+    const isCounted = countedIndex !== -1;
+    const showHintNum = !isCounted && (state.hintVisible || state.phase === 'celebrating');
+    btn.classList.toggle('is-counted', isCounted || state.phase === 'celebrating');
+    btn.classList.toggle('is-hint-only', showHintNum);
+
+    let badge = btn.querySelector('.treat-badge');
+    if (isCounted || showHintNum) {
+      if (!badge) {
+        badge = document.createElement('span');
+        badge.className = 'treat-badge';
+        btn.append(badge);
+      }
+      badge.textContent = String(isCounted ? countedIndex + 1 : slot + 1);
+    } else if (badge) {
+      badge.remove();
+    }
+
+    if (slot === bouncedSlot) {
+      btn.classList.remove('pop-bounce');
+      void btn.offsetWidth;
+      btn.classList.add('pop-bounce');
+    }
+  }
+}
+
 function renderStall() {
   const group = getGroup(state.modeId, state.groupId);
   const groupKey = `${state.modeId}:${state.groupId}`;
@@ -194,6 +276,7 @@ function renderStall() {
 }
 
 function renderCustomerAndBubble() {
+  const mode = getMode(state.modeId);
   const customerName = CUSTOMER_NAMES[state.customerId] || '친구';
   const showGift = state.phase === 'celebrating' ? state.target.label : '';
   customerBtn.innerHTML = renderCustomerSvg(state.customerId, state.customerMood, showGift);
@@ -222,13 +305,15 @@ function renderCustomerAndBubble() {
     return;
   }
 
-  const revealText = isMuted || !voice.supported || state.hintVisible;
+  const revealText = mode.kind === 'count' || isMuted || !voice.supported || state.hintVisible;
   const mainLine = revealText
-    ? orderCaption(state.modeId, state.target)
+    ? orderCaption(state.modeId, state.target, { goodId: state.goodId })
     : '다시 듣기';
   const subLine = isMuted
     ? '스피커를 켜면 들려요'
-    : '손님 목소리를 들어봐요';
+    : mode.kind === 'count'
+      ? '하나, 둘, 셋 세어 봐요!'
+      : '손님 목소리를 들어봐요';
 
   speechBubble.innerHTML = `
     <span class="bubble-icon">${SPEAKER_WAVE_SVG}</span>
@@ -240,32 +325,43 @@ function renderCustomerAndBubble() {
 
 function updateHeaderStatus() {
   const mode = getMode(state.modeId);
+  const good = getCountingGood(state.goodId);
   score(`★ ${state.servedCount}`);
   if (!state.opened) {
     hint('가게 문을 열고 손님의 주문을 들어 보세요.');
   } else if (isMuted) {
     hint('소리가 꺼져 있어요. 오른쪽 위 스피커를 눌러 켜 주세요.');
   } else if (state.phase === 'celebrating') {
-    hint(`정답입니다! ${mode.categoryWord} '${state.target.spoken}' 선물을 드렸어요!`);
+    if (mode.kind === 'count') {
+      hint(`정답입니다! ${good.name} ${state.target.phrase}(${state.target.count}) 맞췄어요!`);
+    } else {
+      hint(`정답입니다! ${mode.categoryWord} '${state.target.spoken}' 선물을 드렸어요!`);
+    }
+  } else if (mode.kind === 'count') {
+    hint(`${mode.shopName} · ${withSubjectParticle(good.name)} 몇 개인지 세어 보고 숫자를 눌러 줘요.`);
   } else {
     hint(`${mode.shopName} · 손님 목소리를 듣고 가판에서 눌러 줘요.`);
   }
 }
 
-function render() {
+function render(bouncedSlot = -1) {
   updateTheme();
   welcomeEl.hidden = state.opened;
   if (!state.opened) renderWelcomeModes();
   renderModeTabs();
   renderGroupTabs();
   renderCustomerAndBubble();
+  renderCountingTray(bouncedSlot);
   renderStall();
   updateHeaderStatus();
 }
 
 function speakCurrentOrder({ greeting = false, immediate = false } = {}) {
   if (!state.opened || state.phase !== 'asking') return;
-  const line = orderSpeech(state.modeId, state.target, { greeting });
+  const line = orderSpeech(state.modeId, state.target, {
+    greeting,
+    goodId: state.goodId,
+  });
   voice.speak(line, { rate: 0.92, pitch: 1.12, immediate });
 }
 
@@ -328,6 +424,21 @@ function handleOpenShop(chosenModeId) {
   speakCurrentOrder({ greeting: true, immediate: true });
 }
 
+function handleTapTreat(slotIndex) {
+  soundFx.unlock();
+  if (!state.opened || state.phase !== 'asking') return;
+  const result = tapCountTreat(state, slotIndex);
+  if (result.action === 'ignored') return;
+  state = result.state;
+  render(slotIndex);
+  soundFx.playCountNote(result.count);
+  voice.speak(`${nativeCountWord(result.count)}!`, {
+    rate: 0.96,
+    pitch: 1.15,
+    immediate: true,
+  });
+}
+
 function handlePickItem(itemId, sourceButton) {
   soundFx.unlock();
   if (!state.opened) {
@@ -362,7 +473,12 @@ function handlePickItem(itemId, sourceButton) {
     fireworks.celebrate({ originX, originY, grand });
     soundFx.playFireworks(grand);
     const mode = getMode(state.modeId);
-    showBanner(`${mode.categoryWord} '${result.item.spoken}' 성공!`);
+    if (mode.kind === 'count') {
+      const good = getCountingGood(state.goodId);
+      showBanner(`${good.name} ${result.item.phrase}(${result.item.count}) 성공!`);
+    } else {
+      showBanner(`${mode.categoryWord} '${result.item.spoken}' 성공!`);
+    }
     voice.speak(correctSpeech(state.servedCount), {
       rate: 0.98,
       pitch: 1.2,
@@ -393,7 +509,7 @@ function handlePickItem(itemId, sourceButton) {
     wrongTileTimer = setTimeout(() => sourceButton.classList.remove('is-wrong'), 420);
   }
 
-  voice.speak(wrongSpeech(state.modeId, result.item, state.target), {
+  voice.speak(wrongSpeech(state.modeId, result.item, state.target, { goodId: state.goodId }), {
     rate: 0.94,
     pitch: 1.08,
     immediate: true,
@@ -480,7 +596,37 @@ hintBtn.addEventListener('click', () => {
   speakCurrentOrder({ immediate: true });
 });
 
+trayItemsEl.addEventListener('pointerdown', event => {
+  if (!isPrimaryPress(event)) return;
+  const treat = event.target.closest('.treat-btn');
+  if (!treat) return;
+  event.preventDefault();
+  handleTapTreat(Number(treat.dataset.slot));
+});
+
+trayItemsEl.addEventListener('click', event => {
+  if (event.detail !== 0) return;
+  const treat = event.target.closest('.treat-btn');
+  if (!treat) return;
+  handleTapTreat(Number(treat.dataset.slot));
+});
+
+trayResetBtn.addEventListener('click', () => {
+  soundFx.playUnpick();
+  state = resetCountedTreats(state);
+  render();
+});
+
+stallGrid.addEventListener('pointerdown', event => {
+  if (!isPrimaryPress(event)) return;
+  const tile = event.target.closest('.stall-item');
+  if (!tile) return;
+  event.preventDefault();
+  handlePickItem(tile.dataset.itemId, tile);
+});
+
 stallGrid.addEventListener('click', event => {
+  if (event.detail !== 0) return;
   const tile = event.target.closest('.stall-item');
   if (!tile) return;
   handlePickItem(tile.dataset.itemId, tile);

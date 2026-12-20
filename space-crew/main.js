@@ -1,4 +1,4 @@
-import { stage, hint, score, sound, celebrate, onReset } from '../playroom/shell.js';
+import { stage, hint, score, sound, celebrate, onReset, isPrimaryPress, capturePointer } from '../playroom/shell.js';
 import { Voyage, approach, parts, planets } from './mission.js';
 import { rocketDefs, ship, workshop, surfaceArt, sprite } from './art.js';
 
@@ -178,20 +178,22 @@ function navigate(x,y,button) {
 }
 
 stage.addEventListener('pointerdown', event => {
-  if (event.button !== 0 || held != null || drag) return;
+  if (!isPrimaryPress(event) || held != null || drag) return;
   const button = event.target.closest('button');
   if (button?.disabled) return;
   if (button?.hasAttribute('data-install')) {
-    button.setPointerCapture(event.pointerId);
+    event.preventDefault();
+    capturePointer(button, event.pointerId);
     drag = { button, pointer:event.pointerId, x:event.clientX, y:event.clientY };
     button.classList.add('dragging');
   } else if (craft && (!button || button.hasAttribute('data-target'))) {
+    event.preventDefault();
     held = event.pointerId;
-    stage.setPointerCapture(held);
+    capturePointer(stage, held);
     navigate(event.clientX,event.clientY,button);
   }
 });
-stage.addEventListener('pointermove', event => {
+window.addEventListener('pointermove', event => {
   if (drag?.pointer === event.pointerId) {
     drag.button.style.translate = `${event.clientX-drag.x}px ${event.clientY-drag.y}px`;
   } else if (event.pointerId === held) navigate(event.clientX,event.clientY);
@@ -205,14 +207,19 @@ function release(event) {
   drag = null;
   if (event.type === 'pointerup') fit(Number(button.dataset.install));
 }
-for (const type of ['pointerup','pointercancel','lostpointercapture']) stage.addEventListener(type,release);
+window.addEventListener('pointerup', release);
+window.addEventListener('pointercancel', release);
+window.addEventListener('blur', () => {
+  if (held != null) held = null;
+  if (drag) release({ pointerId: drag.pointer, type: 'pointercancel' });
+});
 stage.addEventListener('click', event => {
   const button = event.target.closest('button');
   if (!button) return;
   if (button.classList.contains('leave')) { sound('swoosh'); orbit(); }
   else if (button.classList.contains('replay')) start();
   else if (button.classList.contains('go')) launch();
-  else if (button.hasAttribute('data-install')) fit(Number(button.dataset.install));
+  else if (!event.detail && button.hasAttribute('data-install')) fit(Number(button.dataset.install));
   else if (!event.detail && button.hasAttribute('data-target')) navigate(0,0,button);
 });
 onReset(start);

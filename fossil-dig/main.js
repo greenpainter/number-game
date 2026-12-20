@@ -1,4 +1,4 @@
-import { stage, hint, score, sound, celebrate, onReset } from '../playroom/shell.js';
+import { stage, hint, score, sound, celebrate, onReset, isPrimaryPress, capturePointer } from '../playroom/shell.js';
 import { dinosaurs, parts, expedition, stroke, radius, uncover, assemble, fit } from './expedition.js';
 import { picture, slots } from './bones.js';
 
@@ -166,22 +166,24 @@ function pointer(e) {
   return {x:(e.clientX-r.left)*1000/r.width, y:(e.clientY-r.top)*520/r.height};
 }
 stage.addEventListener('pointerdown',e=>{
-  if (e.button!==0 || drag) return;
+  if (!isPrimaryPress(e) || drag) return;
   const item = e.target.closest('.specimen:enabled');
   if (item && game.mode==='fit') {
+    e.preventDefault();
     const part = Number(item.dataset.part);
     pick(part);
     drag={id:e.pointerId,x:e.clientX,y:e.clientY,item};
-    item.setPointerCapture(e.pointerId);
+    capturePointer(item, e.pointerId);
   } else if (game.mode==='dig' && e.target.closest('.dig-site')) {
+    e.preventDefault();
     const point=pointer(e);
-    $('.dig-site').setPointerCapture(e.pointerId);
+    capturePointer($('.dig-site'), e.pointerId);
     contacts.set(e.pointerId,point);
     dig(point.x,point.y);
   }
 });
 
-stage.addEventListener('pointermove',e=>{
+window.addEventListener('pointermove',e=>{
   if (contacts.has(e.pointerId)) {
     const p=pointer(e);
     stroke(contacts.get(e.pointerId),p,dig);
@@ -206,7 +208,12 @@ function release(e) {
   if (e.clientX>=r.left-pad && e.clientX<=r.right+pad && e.clientY>=r.top-pad && e.clientY<=r.bottom+pad) place(selected);
   else sound('oops');
 }
-for (const type of ['pointerup','pointercancel','lostpointercapture']) stage.addEventListener(type,release);
+window.addEventListener('pointerup', release);
+window.addEventListener('pointercancel', release);
+window.addEventListener('blur', () => {
+  contacts.clear();
+  if (drag) release({ pointerId: drag.id, type: 'pointercancel' });
+});
 stage.addEventListener('click',e=>{
   const button = e.target.closest('button');
   if (!button || button.disabled || drag) return;
