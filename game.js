@@ -411,9 +411,11 @@ const playInput=new PlayInput(press=>{
 canvas.addEventListener('pointerdown',event=>{event.preventDefault();if(playInput.down(event)){try{canvas.setPointerCapture(event.pointerId)}catch{}}},{passive:false});
 for(const name of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(name,event=>playInput.up(event));
 for(const name of ['contextmenu','dragstart','selectstart'])document.addEventListener(name,event=>event.preventDefault());
+for(const name of ['gesturestart','gesturechange','gestureend'])document.addEventListener(name,event=>{if(!event.target?.closest?.('#city-map'))event.preventDefault()},{passive:false});
+document.addEventListener('touchmove',event=>{if(event.touches?.length>1&&!event.target?.closest?.('#city-map'))event.preventDefault()},{passive:false});
 window.addEventListener('blur',()=>{playInput.cancel();pendingPress=null});
 canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();state.ready=false;updateSound(true);$('loading').hidden=false;$('loading').innerHTML='<div class="error-message">화면이 잠시 쉬고 있어요.<button class="primary-button" id="reload-game">게임 다시 열기</button></div>';$('reload-game').onclick=()=>location.reload()});
-window.addEventListener('resize',resize);document.addEventListener('visibilitychange',()=>{lastTime=performance.now();if(document.hidden){narrator.stop();playInput.cancel();pendingPress=null}updateSound()});
+window.addEventListener('resize',resize);window.visualViewport?.addEventListener('resize',resize);document.addEventListener('visibilitychange',()=>{lastTime=performance.now();if(document.hidden){narrator.stop();playInput.cancel();pendingPress=null}updateSound()});
 
 function gameSnapshot(){return {ready:state.ready,...state.snapshot(),city:{plane:structuredClone(state.city.plane),helicopter:structuredClone(state.city.helicopter),bridge:structuredClone(state.city.bridge),caught:state.city.caught,chase:state.city.chase,thieves:structuredClone(state.city.thieves),trafficCount:state.city.traffic.length,pedestrianCount:state.city.people.length},world:WORLD,train:structuredClone(state.train),pets:state.pets.map(({path,...pet})=>pet),narration:narrator.snapshot(),cameraZoom:camera.zoom,cameraTarget:{x:cameraTarget.x,y:cameraTarget.y,z:cameraTarget.z}}}
 function registerGameTools(){

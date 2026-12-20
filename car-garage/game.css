@@ -4,7 +4,7 @@
 }
 .defs { position:absolute; }
 .bay {
-  flex:1; position:relative; min-height:0;
+  flex:1; position:relative; min-height:0; overflow:hidden;
   background:url(./garage.webp) center / 100% 100%;
   container-type: size;
 }

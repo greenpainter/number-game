@@ -60,7 +60,7 @@
   background: linear-gradient(#008e83,#007365);
   border: 3px solid #f1fff5;
   box-shadow: 0 6px #00564b, 0 10px 20px #78431540;
-  touch-action: manipulation;
+  touch-action: none;
 }
 #operate svg { height: 1em; }
 #operate:active, #operate:disabled { transform: translateY(4px); box-shadow: 0 2px #00564b; }

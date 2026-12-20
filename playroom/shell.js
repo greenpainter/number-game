@@ -59,8 +59,15 @@ document.addEventListener('keydown', unlock, true);
 stage.addEventListener('contextmenu', e => e.preventDefault());
 stage.addEventListener('dragstart', e => e.preventDefault());
 stage.addEventListener('selectstart', e => e.preventDefault());
-stage.addEventListener('gesturestart', e => e.preventDefault());
-stage.addEventListener('gesturechange', e => e.preventDefault());
+for (const type of ['gesturestart', 'gesturechange', 'gestureend']) {
+  document.addEventListener(type, e => e.preventDefault(), { passive: false });
+}
+document.addEventListener('touchmove', event => {
+  if (event.touches?.length > 1) event.preventDefault();
+}, { passive: false });
+window.visualViewport?.addEventListener('resize', () => {
+  if (window.scrollX || window.scrollY) window.scrollTo(0, 0);
+});
 stage.addEventListener('touchmove', event => {
   if (!event.target?.closest?.('input,textarea,select')) event.preventDefault();
 }, { passive: false });

@@ -1,6 +1,6 @@
 
 :root{font-family:ui-rounded,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:#193d49;background:#cce8ec;font-synthesis:none;--red:#df412e;--ink:#193d49}
-html,body{overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 *,*::before,*::after{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-user-drag:none}
 dialog{touch-action:pan-y}
 #tap-feedback{position:fixed;z-index:6;pointer-events:none;width:42px;height:42px;border:3px solid #fff;border-radius:50%;background:#ffdf6955;box-shadow:0 0 0 2px #e9b72b88;opacity:0;transform:translate(-50%,-50%)}

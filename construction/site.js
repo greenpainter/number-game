@@ -43,7 +43,8 @@ export function reach({ x, y }) {
   const dx = x - 315, dy = y - 396;
   const d = Math.max(120, Math.min(boom + stick, Math.hypot(dx, dy)));
   const angle = Math.atan2(dy, dx);
-  const a = angle - Math.acos((d*d + boom*boom - stick*stick) / (2*d*boom));
+  const cos = Math.max(-1, Math.min(1, (d*d + boom*boom - stick*stick) / (2*d*boom)));
+  const a = angle - Math.acos(cos);
   const elbow = { x: 315 + Math.cos(a)*boom, y: 396 + Math.sin(a)*boom };
   const tip = { x: 315 + d*Math.cos(angle), y: 396 + d*Math.sin(angle) };
   const b = Math.atan2(tip.y - elbow.y, tip.x - elbow.x);

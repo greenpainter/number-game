@@ -44,11 +44,16 @@ export function mountWordGame(doc, host) {
 
   function releaseAudio() {
     if (!audio) return;
-    audio.onerror = null;
-    audio.pause();
-    audio.removeAttribute('src');
-    audio.load();
+    const clip = audio;
     audio = undefined;
+    clip.onerror = null;
+    clip.pause();
+    clip.removeAttribute('src');
+    try {
+      clip.load();
+    } catch {
+      // The source has already been cleared.
+    }
   }
 
   function prepareAudio() {
@@ -125,7 +130,6 @@ export function mountWordGame(doc, host) {
   }
 
   card.addEventListener('click', pronounceWord);
-  doc.addEventListener('contextmenu', event => event.preventDefault());
   next.addEventListener('click', () => {
     stopPronunciation();
     releaseAudio();
