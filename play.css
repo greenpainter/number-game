@@ -161,6 +161,7 @@ p {
 .fossil-dig-choice { --action: #885529; --frame: #edc99b; }
 .car-garage-choice { --action: #295f86; --frame: #b5d9ea; }
 .magnet-blocks-choice { --action: #1f696e; --frame: #b1e2e4; }
+.number-shop-choice { --action: #c94938; --frame: #ffe3bd; }
 
 @media (min-width: 631px) {
   .game-choices {

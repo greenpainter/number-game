@@ -34,7 +34,7 @@ test('the game cards open their own pages and each game links back to the launch
     { path: 'submarine/', entry: './main.js', backClass: 'sea-home' },
     { path: 'kitty-fishing/', entry: './main.js', backClass: 'fishing-home' },
     { path: 'music/', entry: './main.js', backClass: 'music-home' },
-    ...['train-kingdom', 'construction', 'little-chef', 'space-crew', 'animal-band', 'fossil-dig', 'car-garage', 'magnet-blocks']
+    ...['train-kingdom', 'construction', 'little-chef', 'space-crew', 'animal-band', 'fossil-dig', 'car-garage', 'magnet-blocks', 'number-shop']
       .map(id => ({ path: id + '/', entry: './main.js', backClass: 'play-home' })),
   ];
 
