@@ -2,10 +2,16 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#faf4e7">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="놀이책">
   <meta name="description" content="그림을 눌러 영어 발음을 듣고 우리말 뜻을 배워요.">
   <title>영어 단어 놀이</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
   <link rel="stylesheet" href="./play.css">
 </head>
@@ -43,6 +49,7 @@
     <p class="visually-hidden" id="word-announcement" aria-live="polite"></p>
     <noscript>영어 단어 놀이를 하려면 브라우저에서 JavaScript를 켜 주세요.</noscript>
   </main>
+  <script type="module" src="./offline.js"></script>
   <script type="module" src="./word-game.js"></script>
 </body>
 </html>

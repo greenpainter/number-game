@@ -142,3 +142,9 @@ speaker.addEventListener('click', () => {
   unlock();
   sound('tap');
 });
+if (navigator.serviceWorker?.register) {
+  navigator.serviceWorker.register(
+    new URL('../sw.js', import.meta.url).href,
+    { scope: new URL('../', import.meta.url).href },
+  ).catch(() => {});
+}

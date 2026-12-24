@@ -5,7 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#305f43">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="놀이책">
   <title>공룡의 숲 · 아기 티라노의 모험</title>
+  <link rel="manifest" href="../manifest.json">
+  <link rel="apple-touch-icon" sizes="180x180" href="../icon-180.png">
   <link rel="icon" href="./rex.webp">
   <link rel="stylesheet" href="./forest.css">
   <script type="importmap">{"imports":{"three":"../vendor/three.module.js","three/addons/":"../vendor/"}}</script>
@@ -58,6 +63,7 @@
     <p>공룡을 누르면 만나러 가요.</p>
     <div id="pages"></div>
   </dialog>
+  <script type="module" src="../offline.js"></script>
   <script type="module" src="./main.js"></script>
 </body>
 </html>

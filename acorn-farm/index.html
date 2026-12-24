@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes">
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="놀이책"><link rel="manifest" href="../manifest.json"><link rel="apple-touch-icon" sizes="180x180" href="../icon-180.png">
 <title>도토리뜰 · 주니퍼의 작은 농장</title>
 <link rel="stylesheet" href="./farm.css">
 <script type="importmap">{"imports":{"three":"../vendor/three.module.js","three/addons/":"../vendor/"}}</script>
@@ -29,4 +29,4 @@
  <div id="grownups" hidden><section class="panel" role="dialog" aria-label="보호자 설정"><h2>보호자 설정</h2><p>아이는 반짝이는 곳이나 아래 그림을 누르면 돼요. 씨앗과 먹이는 무제한이에요. 첫 터치부터 AI로 만든 한국어 안내가 나와요.</p><button id="kidSound"></button><button id="normalFarm">일반 농장 열기</button><small>두 농장은 따로 저장돼요. 일반 농장의 일지에서 다시 아이 놀이로 돌아올 수 있어요.</small><button id="resumeKid">아이 놀이 계속하기</button><a class="farm-home" href="../">놀이 선택으로 돌아가기</a></section></div>
 </div>
 <input type="file" id="import" hidden accept=".json"><div id="loading"><div id="bud"></div><h1>도토리뜰</h1><p id="progress">작은 농장을 준비하고 있어요</p></div>
-<script type="module" src="./main.js"></script></body></html>
+<script type="module" src="../offline.js"></script><script type="module" src="./main.js"></script></body></html>

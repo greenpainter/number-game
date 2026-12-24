@@ -5,8 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#ffefd3">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="곰돌이 음악대">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="놀이책">
   <title>곰돌이 음악대 · 놀이책</title>
+  <link rel="manifest" href="../manifest.json">
+  <link rel="apple-touch-icon" sizes="180x180" href="../icon-180.png">
   <link rel="icon" href="./bear.webp">
   <link rel="preload" href="./jua.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./bear.webp" as="image">
@@ -69,6 +73,7 @@
     </div>
     <nav id="instruments" aria-label="악기 선택"></nav>
   </main>
+  <script type="module" src="../offline.js"></script>
   <script type="module" src="./main.js"></script>
 </body>
 </html>
